@@ -3,29 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lock In — Personal Academic Workspace & Micro-Internships</title>
+  <title>Lock In — Student Learning & Hiring Workspace</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/lucide@latest"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
           },
           colors: {
             brand: {
-              50: '#eef2ff',
-              100: '#e0e7ff',
-              200: '#c7d2fe',
-              500: '#4f46e5',
-              600: '#3b49df',
-              700: '#2d37b8',
-              800: '#232b8f',
-              900: '#1c236e',
+              50: '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
             }
           }
         }
@@ -34,9 +34,45 @@
   </script>
   <style>
     body {
-      font-family: 'Inter', sans-serif;
-      background-color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #eef2f9;
       color: #0f172a;
+    }
+    body.modal-open {
+      overflow: hidden;
+    }
+    button, input, textarea, select {
+      transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+      transition-duration: 150ms;
+    }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+    outline: 2px solid #1d4ed8;
+      outline-offset: 2px;
+    }
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.65;
+    }
+    [id^="modal-"].fixed:not(.hidden) {
+      animation: modal-backdrop-in 160ms ease-out;
+    }
+    [id^="modal-"].fixed:not(.hidden) > div {
+      animation: modal-panel-in 180ms ease-out;
+    }
+    @keyframes modal-backdrop-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes modal-panel-in {
+      from { opacity: 0; transform: translateY(8px) scale(.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
     }
     /* Custom subtle scrollbars */
     ::-webkit-scrollbar {
@@ -54,9 +90,50 @@
       background: #94a3b8;
     }
     .tab-active {
-      color: #3b49df;
-      border-bottom: 2px solid #3b49df;
+      color: #1d4ed8 !important;
+      background-color: #eff6ff !important;
+      border: 1px solid #dbeafe;
+      border-radius: 0.9rem;
       font-weight: 600;
+    }
+    .dashboard-canvas {
+      position: relative;
+      isolation: isolate;
+      padding: 1rem;
+      border-radius: 1.75rem;
+      background: #f8fafc;
+    }
+    .dashboard-canvas .dashboard-hero {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      background: linear-gradient(125deg, #1d4ed8 0%, #2563eb 52%, #dc2626 100%);
+      box-shadow: 0 16px 32px rgba(37, 99, 235, .18);
+    }
+    .dashboard-canvas .course-dashboard-card {
+      transition: transform 180ms ease, box-shadow 180ms ease;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, .05);
+    }
+    .dashboard-canvas .course-dashboard-card:hover,
+    .dashboard-canvas .course-dashboard-card:focus-within {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px rgba(15, 23, 42, .1);
+    }
+    .dashboard-widget {
+      box-shadow: 0 2px 10px rgba(15, 23, 42, .04);
+    }
+    .nav-scroll {
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+    }
+    .nav-scroll::-webkit-scrollbar {
+      display: none;
+    }
+    @media (min-width: 640px) {
+      .dashboard-canvas {
+        padding: 1.5rem;
+      }
     }
   </style>
 </head>
@@ -94,7 +171,7 @@
           </div>
           <div class="flex items-center gap-2.5">
             <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-300 shrink-0"></i>
-            <span>Optional .edu verification unlocks paid projects</span>
+            <span>Verify a non-Gmail email to unlock paid projects</span>
           </div>
         </div>
       </div>
@@ -283,8 +360,8 @@
         </form>
 
         <div class="mt-5 pt-5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-          <span>Want to unlock verified-only paid internships?</span>
-          <span class="font-medium text-indigo-600">Verify .edu later in settings</span>
+          <span>Want to unlock verified-email paid internships?</span>
+          <span class="font-medium text-indigo-600">Verify an email later in settings</span>
         </div>
       </div>
     </div>
@@ -294,339 +371,391 @@
   <div id="app-shell" class="hidden flex-1 flex flex-col">
 
     <!-- TOP NAVIGATION HEADER -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-      <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-        <!-- Left: Logo + Global Search -->
-        <div class="flex items-center gap-4 flex-1 max-w-xl">
-          <button onclick="navigateTo('dashboard')" class="flex items-center gap-2.5 shrink-0 focus:outline-none">
-            <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center shadow-sm">
-              <i data-lucide="lock" class="w-5 h-5 text-white"></i>
-            </div>
-            <span class="text-lg font-bold tracking-tight text-slate-900">Lock In</span>
+    <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white text-slate-900 shadow-sm xl:ml-[68px] xl:w-[calc(100%-68px)]">
+      <div class="border-b border-slate-100">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 min-h-[72px] flex items-center justify-between gap-2 sm:gap-4">
+          <button id="mobile-nav-toggle" onclick="toggleMobileNavigation()" aria-label="Open navigation" aria-controls="main-navigation" aria-expanded="false" class="md:hidden min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl text-slate-600 hover:bg-slate-100">
+            <i data-lucide="menu" class="h-5 w-5"></i>
+          </button>
+          <button onclick="navigateTo('dashboard')" aria-label="Lock In home" class="flex items-center gap-3 shrink-0 rounded-xl xl:hidden">
+            <span class="w-10 h-10 rounded-2xl bg-gradient-to-br from-rose-500 via-red-600 to-blue-700 flex items-center justify-center shadow-lg shadow-blue-900/20">
+              <i data-lucide="lock-keyhole" class="w-5 h-5 text-white"></i>
+            </span>
+            <span class="text-lg font-extrabold tracking-tight text-slate-900">Lock In</span>
           </button>
 
-          <div class="relative flex-1 hidden sm:block">
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-            <input id="global-search" type="text" placeholder="Search courses, slides, mock exams, or projects..."
+          <div class="hidden 2xl:block min-w-0">
+            <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Your workspace</p>
+            <p class="text-sm font-bold text-slate-900">Welcome back, <span id="header-greeting-name">Student</span></p>
+          </div>
+
+          <div class="relative hidden md:flex min-w-0 flex-1 max-w-lg items-center">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5"></i>
+            <input id="global-search" type="search" aria-label="Search courses and slides" aria-keyshortcuts="Control+K Meta+K" placeholder="Search courses, slides, exams..."
               oninput="handleGlobalSearch(this.value)"
-              class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition" />
-          </div>
-        </div>
-
-        <!-- Right: Role Switcher Pill, Notifications, Profile -->
-        <div class="flex items-center gap-2.5 sm:gap-3">
-          <!-- Quick Role Switcher for Demo -->
-          <div class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80 text-xs font-medium">
-            <button id="role-btn-student" onclick="switchRole('student')"
-              class="px-2.5 py-1 rounded-lg bg-white text-indigo-700 shadow-sm transition">
-              Student View
-            </button>
-            <button id="role-btn-recruiter" onclick="switchRole('recruiter')"
-              class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">
-              Company Portal
-            </button>
+              class="w-full min-w-0 pl-10 pr-16 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:border-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-200 transition" />
+            <kbd class="absolute right-3 px-1.5 py-0.5 rounded-md border border-slate-200 bg-white text-[10px] text-slate-500">⌘/Ctrl K</kbd>
+            <div id="global-search-results" class="hidden absolute left-0 right-0 top-full z-50 mt-2 max-h-80 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-2 shadow-xl"></div>
           </div>
 
-          <!-- School Verification Status Pill -->
-          <button id="nav-verify-pill" onclick="openVerifyModal()"
-            class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200/70 transition">
-            <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-indigo-600"></i>
-            <span>Verify School Email</span>
-          </button>
-
-          <!-- Notification Bell -->
-          <div class="relative">
-            <button onclick="toggleNotifications()" class="p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition relative">
-              <i data-lucide="bell" class="w-5 h-5"></i>
-              <span id="notif-dot" class="w-2 h-2 bg-indigo-600 rounded-full absolute top-2 right-2"></span>
+          <div class="flex shrink-0 items-center gap-1 sm:gap-2">
+            <button onclick="openAddCourseModal()" class="hidden lg:inline-flex min-h-11 items-center gap-2 rounded-xl bg-blue-600 px-3 py-2 text-xs font-semibold text-white shadow-sm hover:bg-blue-700">
+              <i data-lucide="plus" class="h-4 w-4"></i><span class="hidden 2xl:inline">Add Course</span>
             </button>
-            <!-- Notifications Dropdown -->
-            <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-xl border border-slate-200 p-4 z-40">
-              <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-100">
-                <span class="text-sm font-semibold text-slate-900">Notifications</span>
-                <button onclick="markAllRead()" class="text-xs text-indigo-600 hover:underline font-medium">Mark read</button>
-              </div>
-              <div id="notif-list" class="space-y-2.5 max-h-64 overflow-y-auto text-xs"></div>
+            <button onclick="launchExamFromDashboard()" class="hidden lg:inline-flex min-h-11 items-center gap-2 rounded-xl bg-rose-600 px-3 py-2 text-xs font-semibold text-white shadow-sm hover:bg-rose-700">
+              <i data-lucide="sparkles" class="h-4 w-4"></i><span class="hidden 2xl:inline">Generate Mock Exam</span>
+            </button>
+            <div class="hidden 2xl:flex items-center p-1 rounded-2xl border border-slate-200 bg-slate-50 text-[11px] font-semibold">
+              <button id="role-btn-student" onclick="switchRole('student')" class="px-3 py-2 rounded-xl bg-white text-violet-700 shadow-sm transition">Student</button>
+              <button id="role-btn-recruiter" onclick="switchRole('recruiter')" class="px-3 py-2 rounded-xl text-slate-500 hover:text-slate-900 transition">Company</button>
             </div>
-          </div>
 
-          <!-- User Profile Dropdown -->
-          <div class="relative">
-            <button onclick="toggleProfileMenu()" class="flex items-center gap-2.5 pl-2 pr-1.5 py-1 rounded-xl hover:bg-slate-100 transition text-left">
-              <div class="hidden sm:block text-right">
-                <div id="header-user-name" class="text-xs font-semibold text-slate-900 leading-tight">Alex Morgan</div>
-                <div id="header-user-email" class="text-[11px] text-slate-500 leading-tight">personal@email.com</div>
-              </div>
-              <div id="header-user-initials" class="w-8 h-8 rounded-full bg-indigo-100 border border-indigo-200 flex items-center justify-center text-indigo-700 font-bold text-xs">
-                AM
-              </div>
-              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
+            <button id="nav-verify-pill" onclick="openVerifyModal()" class="hidden xl:inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-violet-100 bg-violet-50 text-violet-700 hover:bg-violet-100 transition text-xs font-semibold">
+              <i data-lucide="shield-alert" class="w-4 h-4"></i>
+              <span>Verify Email</span>
             </button>
 
-            <div id="profile-dropdown" class="hidden absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-slate-200 p-2 z-40 text-sm">
-              <div class="px-3 py-2 border-b border-slate-100 mb-1">
-                <div class="font-semibold text-slate-900 text-xs" id="menu-user-name">Alex Morgan</div>
-                <div class="text-[11px] text-slate-500 truncate" id="menu-user-email">personal@email.com</div>
-                <div id="menu-edu-badge" class="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 text-slate-600">
-                  Personal Account (Unverified .edu)
+            <button id="mobile-search-toggle" onclick="toggleMobileSearch()" aria-label="Search workspace" aria-controls="mobile-search-panel" aria-expanded="false" class="md:hidden min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition">
+              <i data-lucide="search" class="w-5 h-5"></i>
+            </button>
+
+            <div class="relative">
+              <button onclick="toggleNotifications()" aria-label="Open notifications" aria-haspopup="true" class="min-h-11 min-w-11 p-2.5 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition relative">
+                <i data-lucide="bell" class="w-5 h-5"></i>
+                <span id="notif-dot" class="w-2 h-2 bg-fuchsia-500 ring-2 ring-white rounded-full absolute top-2 right-2"></span>
+              </button>
+              <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-[min(20rem,calc(100vw-2rem))] bg-white rounded-2xl shadow-2xl border border-slate-200 p-4 z-40 text-slate-900">
+                <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-100">
+                  <span class="text-sm font-semibold">Notifications</span>
+                  <button onclick="markAllRead()" class="min-h-8 px-2 text-xs text-indigo-600 hover:underline font-medium">Mark read</button>
                 </div>
+                <div id="notif-list" class="space-y-2.5 max-h-64 overflow-y-auto text-xs"></div>
               </div>
-              <button onclick="openVerifyModal(); toggleProfileMenu();" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-50 text-xs font-medium text-indigo-600 flex items-center gap-2">
-                <i data-lucide="graduation-cap" class="w-4 h-4"></i> School Email Verification
-              </button>
-              <button onclick="switchRole(state.role === 'student' ? 'recruiter' : 'student'); toggleProfileMenu();" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-50 text-xs font-medium text-slate-700 flex items-center gap-2">
-                <i data-lucide="repeat" class="w-4 h-4"></i> Switch to <span id="switch-role-label">Company Portal</span>
-              </button>
-              <button onclick="logout()" class="w-full text-left px-3 py-2 rounded-xl hover:bg-rose-50 text-xs font-medium text-rose-600 flex items-center gap-2 mt-1 border-t border-slate-100">
-                <i data-lucide="log-out" class="w-4 h-4"></i> Sign Out
-              </button>
             </div>
+
+            <div class="relative">
+              <button onclick="toggleProfileMenu()" aria-label="Open profile menu" aria-haspopup="true" class="flex items-center gap-2 pl-1.5 pr-2 py-1 rounded-2xl border border-slate-200 hover:bg-slate-50 transition text-left">
+                <div id="header-user-initials" class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-300 to-fuchsia-400 flex items-center justify-center text-slate-950 font-extrabold text-xs shadow-sm">AM</div>
+                <div class="hidden xl:block text-left">
+                  <div id="header-user-name" class="text-xs font-semibold text-slate-900 leading-tight">Alex Morgan</div>
+                  <div id="header-user-email" class="text-[10px] text-slate-500 leading-tight max-w-32 truncate">personal@email.com</div>
+                </div>
+                <i data-lucide="chevron-down" class="hidden xl:block w-3.5 h-3.5 text-slate-400"></i>
+              </button>
+
+              <div id="profile-dropdown" class="hidden absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-2xl border border-slate-200 p-2 z-40 text-sm text-slate-900">
+                <div class="px-3 py-2 border-b border-slate-100 mb-1">
+                  <div class="font-semibold text-slate-900 text-xs" id="menu-user-name">Alex Morgan</div>
+                  <div class="text-[11px] text-slate-500 truncate" id="menu-user-email">personal@email.com</div>
+                  <div id="menu-edu-badge" class="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 text-slate-600">Email Not Verified</div>
+                </div>
+                <button onclick="openVerifyModal(); toggleProfileMenu();" class="w-full min-h-10 text-left px-3 py-2 rounded-xl hover:bg-slate-50 text-xs font-medium text-indigo-600 flex items-center gap-2">
+                  <i data-lucide="mail-check" class="w-4 h-4"></i> Email Verification
+                </button>
+                <button onclick="navigateTo('portfolio'); toggleProfileMenu();" class="w-full min-h-10 text-left px-3 py-2 rounded-xl hover:bg-slate-50 text-xs font-medium text-slate-700 flex items-center gap-2">
+                  <i data-lucide="award" class="w-4 h-4"></i> My Portfolio
+                </button>
+                <button onclick="switchRole(state.role === 'student' ? 'recruiter' : 'student'); toggleProfileMenu();" class="w-full min-h-10 text-left px-3 py-2 rounded-xl hover:bg-slate-50 text-xs font-medium text-slate-700 flex items-center gap-2">
+                  <i data-lucide="repeat" class="w-4 h-4"></i> Switch to <span id="switch-role-label">Company Portal</span>
+                </button>
+                <button onclick="logout()" class="w-full min-h-10 text-left px-3 py-2 rounded-xl hover:bg-rose-50 text-xs font-medium text-rose-600 flex items-center gap-2 mt-1 border-t border-slate-100">
+                  <i data-lucide="log-out" class="w-4 h-4"></i> Sign Out
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="mobile-search-panel" class="hidden md:hidden px-4 pb-3">
+          <div class="relative max-w-[1440px] mx-auto">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="mobile-global-search" type="search" aria-label="Search courses and slides" aria-keyshortcuts="Control+K Meta+K" placeholder="Search courses, slides, exams..."
+              oninput="handleGlobalSearch(this.value)"
+              class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:border-violet-300 focus:outline-none focus:ring-2 focus:ring-violet-200 transition" />
+            <div id="mobile-search-results" class="hidden absolute left-0 right-0 top-full z-50 mt-2 max-h-72 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-2 shadow-xl"></div>
           </div>
         </div>
       </div>
 
-      <!-- SECONDARY NAVIGATION TABS -->
-      <div class="bg-white border-t border-slate-100">
-        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 flex items-center gap-6 overflow-x-auto text-sm">
-          <button data-tab="dashboard" onclick="navigateTo('dashboard')" class="nav-tab py-3 flex items-center gap-2 text-slate-600 hover:text-slate-900 whitespace-nowrap transition tab-active">
-            <i data-lucide="layout-grid" class="w-4 h-4"></i>
-            <span>Dashboard</span>
-          </button>
-          <button data-tab="courses" onclick="navigateTo('courses')" class="nav-tab py-3 flex items-center gap-2 text-slate-600 hover:text-slate-900 whitespace-nowrap transition">
-            <i data-lucide="book-open" class="w-4 h-4"></i>
-            <span>My Courses</span>
-          </button>
-          <button data-tab="exams" onclick="navigateTo('exams')" class="nav-tab py-3 flex items-center gap-2 text-slate-600 hover:text-slate-900 whitespace-nowrap transition">
-            <i data-lucide="sparkles" class="w-4 h-4"></i>
-            <span>AI Mock Exams</span>
-          </button>
-          <button data-tab="projects" onclick="navigateTo('projects')" class="nav-tab py-3 flex items-center gap-2 text-slate-600 hover:text-slate-900 whitespace-nowrap transition">
-            <i data-lucide="briefcase" class="w-4 h-4"></i>
-            <span>Company Projects</span>
-            <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-indigo-100 text-indigo-700 rounded-full" id="nav-projects-count">4</span>
-          </button>
-          <button data-tab="portfolio" onclick="navigateTo('portfolio')" class="nav-tab py-3 flex items-center gap-2 text-slate-600 hover:text-slate-900 whitespace-nowrap transition">
-            <i data-lucide="award" class="w-4 h-4"></i>
-            <span>My Portfolio</span>
-          </button>
-          <button data-tab="recruiter" onclick="navigateTo('recruiter')" class="nav-tab py-3 flex items-center gap-2 text-slate-600 hover:text-slate-900 whitespace-nowrap transition ml-auto">
-            <i data-lucide="building-2" class="w-4 h-4 text-indigo-600"></i>
-            <span class="font-medium text-indigo-700">Company Portal</span>
-          </button>
-        </div>
-      </div>
     </header>
 
-    <!-- MAIN CONTENT CONTAINER -->
-    <div class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 flex-1">
+    <div class="flex flex-1 min-h-0 flex-col xl:flex-row xl:items-stretch xl:pl-[68px]">
+      <nav id="main-navigation" aria-label="Main navigation" class="hidden w-full shrink-0 border-b border-slate-200 bg-white md:block xl:fixed xl:inset-y-0 xl:left-0 xl:z-40 xl:h-screen xl:w-[68px] xl:border-b-0 xl:border-r">
+        <div class="nav-scroll flex flex-nowrap items-center gap-1.5 overflow-x-auto px-3 py-2 text-sm sm:px-6 xl:h-full xl:flex-col xl:items-center xl:gap-3 xl:overflow-x-visible xl:overflow-y-auto xl:px-2 xl:py-5">
+          <button onclick="navigateTo('dashboard')" aria-label="Lock In dashboard" title="Lock In" class="hidden xl:flex items-center justify-center pb-3 text-left">
+            <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-900 text-base font-black tracking-tighter text-white shadow-sm">
+              <span class="text-red-500">L</span><span class="text-blue-400">I</span>
+            </span>
+          </button>
+          <button data-tab="dashboard" aria-label="Dashboard overview" title="Dashboard" onclick="navigateTo('dashboard')" aria-current="page" class="nav-tab min-h-11 min-w-11 shrink-0 px-3 sm:px-4 xl:h-11 xl:w-11 xl:px-0 flex items-center justify-center sm:justify-start xl:justify-center gap-2 text-slate-600 hover:text-blue-700 hover:bg-blue-50 rounded-2xl whitespace-nowrap transition tab-active">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i><span class="hidden sm:inline xl:hidden">Dashboard</span>
+          </button>
+          <button data-tab="courses" aria-label="My Courses and Slides" title="Courses & Slides" onclick="navigateTo('courses')" class="nav-tab min-h-11 min-w-11 shrink-0 px-3 sm:px-4 xl:h-11 xl:w-11 xl:px-0 flex items-center justify-center sm:justify-start xl:justify-center gap-2 text-slate-600 hover:text-blue-700 hover:bg-blue-50 rounded-2xl whitespace-nowrap transition">
+            <i data-lucide="book-open" class="w-4 h-4"></i><span class="hidden sm:inline xl:hidden">My Courses & Slides</span>
+          </button>
+          <button data-tab="exams" aria-label="AI Mock Exams" title="AI Mock Exams" onclick="navigateTo('exams')" class="nav-tab min-h-11 min-w-11 shrink-0 px-3 sm:px-4 xl:h-11 xl:w-11 xl:px-0 flex items-center justify-center sm:justify-start xl:justify-center gap-2 text-slate-600 hover:text-blue-700 hover:bg-blue-50 rounded-2xl whitespace-nowrap transition">
+            <i data-lucide="sparkles" class="w-4 h-4"></i><span class="hidden sm:inline xl:hidden">AI Mock Exams</span>
+          </button>
+          <button data-tab="assignments" aria-label="Assignments" title="Assignments" onclick="navigateTo('assignments')" class="nav-tab min-h-11 min-w-11 shrink-0 px-3 sm:px-4 xl:h-11 xl:w-11 xl:px-0 flex items-center justify-center sm:justify-start xl:justify-center gap-2 text-slate-600 hover:text-blue-700 hover:bg-blue-50 rounded-2xl whitespace-nowrap transition">
+            <i data-lucide="list-checks" class="w-4 h-4"></i><span class="hidden sm:inline xl:hidden">Assignments</span>
+          </button>
+          <button data-tab="projects" aria-label="Company Projects" title="Company Projects" onclick="navigateTo('projects')" class="nav-tab min-h-11 min-w-11 shrink-0 px-3 sm:px-4 xl:h-11 xl:w-11 xl:px-0 flex items-center justify-center sm:justify-start xl:justify-center gap-2 text-slate-600 hover:text-blue-700 hover:bg-blue-50 rounded-2xl whitespace-nowrap transition">
+            <i data-lucide="briefcase-business" class="w-4 h-4"></i><span class="hidden sm:inline xl:hidden">Company Projects</span>
+            <span class="hidden sm:inline-flex xl:hidden px-1.5 py-0.5 text-[10px] font-semibold bg-rose-50 text-rose-700 rounded-lg" id="nav-projects-count">0</span>
+          </button>
+          <button onclick="openAddCourseModal()" aria-label="Add course" title="Add course" class="nav-tab min-h-11 min-w-11 shrink-0 px-3 sm:px-4 xl:h-11 xl:w-11 xl:px-0 flex items-center justify-center xl:justify-center gap-2 text-slate-600 hover:text-blue-700 hover:bg-blue-50 rounded-2xl whitespace-nowrap transition">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i><span class="hidden sm:inline xl:hidden">Add course</span>
+          </button>
+          <button onclick="openVerifyModal()" aria-label="Email verification" title="Email verification" class="hidden mt-auto h-11 w-11 items-center justify-center rounded-2xl text-slate-400 hover:bg-blue-50 hover:text-blue-700 xl:flex">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </nav>
+
+      <div class="min-w-0 flex-1">
+        <!-- MAIN CONTENT CONTAINER -->
+        <div class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5">
 
       <!-- ========================================================= -->
       <!-- VIEW 1: STUDENT DASHBOARD (With Left Sidebar)             -->
       <!-- ========================================================= -->
-      <div id="view-dashboard" class="app-view grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-        <!-- Left Sidebar -->
-        <aside class="lg:col-span-3 space-y-5">
-          <!-- Profile / Verification Prompt Card (Matches blue design top-left callout) -->
-          <div id="sidebar-verify-card" class="bg-indigo-50/90 border border-indigo-200/80 rounded-2xl p-4 relative">
-            <button onclick="document.getElementById('sidebar-verify-card').classList.add('hidden')" class="absolute top-3 right-3 text-slate-400 hover:text-slate-600">
-              <i data-lucide="x" class="w-3.5 h-3.5"></i>
-            </button>
-            <div class="flex items-start gap-2.5 pr-4">
-              <i data-lucide="info" class="w-4 h-4 text-indigo-600 shrink-0 mt-0.5"></i>
-              <div>
-                <p class="text-xs font-medium text-slate-800 leading-relaxed">
-                  Verify your university email anytime to unlock exclusive paid company micro-projects.
-                </p>
-                <button onclick="openVerifyModal()" class="mt-2 text-xs font-semibold text-indigo-700 hover:text-indigo-800 inline-flex items-center gap-1">
-                  <span>Verify .edu email</span>
-                  <i data-lucide="arrow-right" class="w-3 h-3"></i>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Quick Links & Enrolled Courses -->
-          <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm">
-            <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 px-2">Quick Links</div>
-
-            <div class="space-y-1 text-sm">
-              <div class="flex items-center justify-between px-2.5 py-2 rounded-xl bg-slate-50 text-slate-800 font-medium">
-                <div class="flex items-center gap-2.5">
-                  <i data-lucide="calendar" class="w-4 h-4 text-indigo-600"></i>
-                  <select id="semester-select" onchange="updateSemester(this.value)" class="bg-transparent font-medium text-slate-800 focus:outline-none cursor-pointer">
-                    <option value="Fall Semester 2026">Fall Semester 2026</option>
-                    <option value="Spring Semester 2027">Spring Semester 2027</option>
-                  </select>
-                </div>
-              </div>
-
-              <!-- Courses Collapsible -->
-              <div class="pt-1">
-                <div class="flex items-center justify-between px-2.5 py-2 text-slate-800 font-semibold">
-                  <div class="flex items-center gap-2.5">
-                    <i data-lucide="book-open" class="w-4 h-4 text-indigo-600"></i>
-                    <span>Courses</span>
-                  </div>
-                  <button onclick="openAddCourseModal()" title="Add Subject" class="p-1 rounded-lg hover:bg-indigo-50 text-indigo-600 transition">
-                    <i data-lucide="plus" class="w-4 h-4"></i>
-                  </button>
-                </div>
-                <div id="sidebar-course-list" class="pl-7 pr-2 space-y-1 mt-1 border-l-2 border-slate-100 ml-4">
-                  <!-- Populated by JS -->
-                </div>
-              </div>
-
-              <button onclick="navigateTo('courses')" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition">
-                <i data-lucide="clock" class="w-4 h-4 text-slate-400"></i>
-                <span>Upcoming Deadlines</span>
-              </button>
-              <button onclick="navigateTo('exams')" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition">
-                <i data-lucide="file-check-2" class="w-4 h-4 text-slate-400"></i>
-                <span>Mock Exam Prep</span>
-              </button>
-              <button onclick="navigateTo('projects')" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition">
-                <i data-lucide="folder-git-2" class="w-4 h-4 text-slate-400"></i>
-                <span>Company Project Submissions</span>
-              </button>
-            </div>
-          </div>
-        </aside>
+      <div id="view-dashboard" class="app-view dashboard-canvas grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] gap-5">
 
         <!-- Main Dashboard Workspace -->
-        <main class="lg:col-span-9 space-y-6">
-          <!-- Welcome Banner -->
-          <div class="bg-gradient-to-r from-indigo-50/90 via-blue-50/70 to-white rounded-2xl border border-indigo-100 p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <main class="min-w-0 flex flex-col gap-5">
+          <div class="flex flex-wrap items-end justify-between gap-3 px-1">
             <div>
-              <h1 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
-                <span>Welcome back, <span id="dash-first-name">Student</span>!</span>
-                <span class="text-2xl">👋</span>
+              <h1 class="flex items-center gap-2 text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+                <span id="dash-greeting-prefix">Hello</span>, <span id="dash-first-name">Student</span>! <span aria-hidden="true">👋</span>
               </h1>
-              <p class="text-sm text-slate-600 mt-1" id="dash-summary-text">
-                Add your first college subject and upload lecture slides to generate AI mock exams.
-              </p>
-              <div class="flex flex-wrap items-center gap-4 mt-3 text-xs font-medium text-slate-600">
-                <span class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-slate-200/80">
-                  <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
-                  Subjects: <strong class="text-slate-900" id="dash-courses-count">0</strong>
-                </span>
-                <span class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-slate-200/80">
-                  <i data-lucide="layers" class="w-3.5 h-3.5 text-indigo-600"></i>
-                  Uploaded slides: <strong class="text-slate-900" id="dash-slides-ratio">0 decks</strong>
-                </span>
-              </div>
+              <p id="dash-summary-text" class="mt-1 text-xs font-medium text-slate-500">Let's lock in on something new today!</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-              <button onclick="openAddCourseModal()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
-                <i data-lucide="plus" class="w-4 h-4 text-indigo-600"></i>
-                <span>Add Subject</span>
-              </button>
-              <button onclick="openUploadSlideModal()" class="px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
-                <i data-lucide="upload-cloud" class="w-4 h-4"></i>
-                <span>Upload Slides</span>
-              </button>
-              <button onclick="navigateTo('exams')" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
-                <i data-lucide="sparkles" class="w-4 h-4"></i>
-                <span>Start Mock Exam</span>
-              </button>
-            </div>
+            <span id="dash-current-date" class="text-xs font-semibold text-slate-400"></span>
           </div>
 
-          <!-- Course Cards Grid -->
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider">Enrolled Subjects</h2>
-              <button onclick="navigateTo('courses')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700">Manage all slides & assignments →</button>
-            </div>
-            <div id="dashboard-courses-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <!-- Populated dynamically -->
-            </div>
-          </div>
-
-          <!-- Bottom 3-Column Bento Row (Matches Blue Wireframe) -->
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <!-- Card 1: AI Mock Exam Hub -->
-            <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm flex flex-col justify-between">
-              <div>
-                <div class="flex items-center justify-between mb-2">
-                  <h3 class="font-bold text-slate-900 text-base">AI Mock Exam Hub</h3>
-                  <span class="p-1.5 rounded-lg bg-indigo-50 text-indigo-600">
-                    <i data-lucide="brain-circuit" class="w-4 h-4"></i>
-                  </span>
+          <section ondragover="event.preventDefault(); this.classList.add('ring-2','ring-blue-400')" ondragleave="this.classList.remove('ring-2','ring-blue-400')" ondrop="handleFeaturedSlideDrop(event)"
+            class="dashboard-hero relative overflow-hidden rounded-3xl p-5 text-white sm:p-6">
+            <input id="featured-slide-upload" type="file" accept=".pdf,.pptx,.docx,.txt,.md,.csv" class="sr-only" onchange="handleFeaturedSlideUpload(this)" />
+            <svg class="pointer-events-none absolute inset-0 h-full w-full opacity-25" viewBox="0 0 800 260" fill="none" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M-50 190 C 150 90, 320 270, 520 140 C 660 50, 760 150, 860 110 L 860 280 L -50 280 Z" fill="white"/>
+              <path d="M-50 220 C 180 140, 360 290, 580 170 C 700 100, 790 190, 860 160 L 860 280 L -50 280 Z" fill="#0F172A"/>
+            </svg>
+            <div class="relative z-10 flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
+              <div class="max-w-xl">
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider">
+                  <i data-lucide="sparkles" class="h-3 w-3 text-red-200"></i> Lock In AI workspace
+                </span>
+                <h2 class="mt-3 text-lg font-extrabold leading-snug sm:text-xl">Turn your lecture slides into AI mock exams</h2>
+                <p class="mt-1 text-xs leading-relaxed text-blue-100" id="dash-featured-summary">Upload course PDFs, generate cited midterm practice tests, and unlock verified company projects.</p>
+                <div class="mt-4 flex flex-wrap items-center gap-2 text-[10px] font-semibold text-white/90">
+                  <span id="dash-featured-code" class="rounded-lg bg-slate-900/35 px-2 py-1">Active course</span>
+                  <span id="dash-featured-title">Choose a course to get started</span>
+                  <span class="text-white/60">·</span><span id="dash-featured-slide-count">0 lecture slides</span>
                 </div>
-                <p class="text-xs text-slate-500 mb-3">Generate a grounded practice test from your lecture decks.</p>
-
-                <label class="block text-xs font-medium text-slate-700 mb-1">Select Subject & Slides</label>
-                <select id="dash-exam-course-select" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 mb-3">
-                  <!-- Populated dynamically -->
+                <div class="mt-3 max-w-sm">
+                  <div class="mb-1 flex items-center justify-between text-[10px] font-semibold text-white/90">
+                    <span>Course progress</span><span id="dash-featured-progress">0%</span>
+                  </div>
+                  <div class="h-1.5 overflow-hidden rounded-full bg-white/25">
+                    <div id="dash-featured-progress-bar" class="h-full rounded-full bg-white transition-all" style="width: 0%"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="flex w-full shrink-0 flex-col gap-2 sm:w-52">
+                <label for="dash-exam-course-select" class="sr-only">Select course for mock exam</label>
+                <select id="dash-exam-course-select" class="min-h-10 w-full rounded-xl border border-white/25 bg-white/15 px-3 py-2 text-[11px] font-semibold text-white focus:outline-none focus:ring-2 focus:ring-white/50 [&>option]:text-slate-900">
+                  <option value="">Select a course</option>
                 </select>
-
-                <button onclick="launchExamFromDashboard()" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs shadow-sm transition flex items-center justify-center gap-1.5">
-                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                  <span>Generate Practice Exam</span>
+                <button onclick="launchExamFromDashboard()" class="min-h-10 rounded-xl bg-slate-900 px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-slate-800">
+                  Generate Mock Exam
+                </button>
+                <div class="grid grid-cols-2 gap-2">
+                  <button onclick="openAddCourseModal()" class="min-h-10 rounded-xl border border-white/25 bg-white/15 px-2 py-2 text-[10px] font-bold text-white hover:bg-white/25">+ Add Course</button>
+                  <button id="featured-slide-upload-button" onclick="document.getElementById('featured-slide-upload').click()" class="min-h-10 rounded-xl border border-white/25 bg-white/15 px-2 py-2 text-[10px] font-bold text-white hover:bg-white/25">Upload Slides</button>
+                </div>
+                <button id="dash-featured-action" onclick="startFeaturedCourseExam()" class="min-h-10 rounded-xl bg-white px-3 py-2 text-[10px] font-bold text-red-600 shadow-sm hover:bg-blue-50">
+                  <span>Start AI Mock Exam</span>
                 </button>
               </div>
-
-              <div class="mt-4 pt-3 border-t border-slate-100">
-                <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Past Quiz Scores</div>
-                <div id="dash-past-scores" class="text-xs font-medium text-slate-500">
-                  No mock exams completed yet.
-                </div>
-              </div>
             </div>
+          </section>
 
-            <!-- Card 2: Company Projects Matching Your Courses -->
-            <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm flex flex-col justify-between">
+          <section aria-label="Your courses">
+            <div class="mb-3.5 flex items-center justify-between">
               <div>
-                <div class="flex items-center justify-between mb-3">
-                  <h3 class="font-bold text-slate-900 text-base">Company Projects</h3>
-                  <button onclick="navigateTo('projects')" class="text-xs font-semibold text-indigo-600 hover:underline">View all</button>
-                </div>
-                <div id="dash-matched-projects" class="grid grid-cols-2 gap-2.5">
-                  <!-- Populated dynamically -->
-                </div>
+                <h2 class="text-sm font-extrabold text-slate-900 lg:text-base">Your Courses</h2>
+                <p class="mt-0.5 text-[11px] text-slate-400">Your classes, lecture notes, and learning progress.</p>
               </div>
-              <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                <span>Matched to your subjects</span>
-                <span class="font-semibold text-indigo-600" id="dash-project-match-badge">3 Open</span>
-              </div>
+              <button onclick="navigateTo('courses')" class="min-h-9 rounded-xl px-3 text-xs font-semibold text-slate-400 transition hover:bg-blue-50 hover:text-blue-700">All Courses (+ Add)</button>
             </div>
+            <div id="dashboard-courses-grid" class="grid grid-cols-1 gap-3.5 md:grid-cols-2 2xl:grid-cols-3">
+              <!-- Populated dynamically -->
+            </div>
+          </section>
 
-            <!-- Card 3: Weekly Study Schedule & Deadlines -->
-            <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm flex flex-col justify-between">
-              <div>
-                <div class="flex items-center justify-between mb-2">
-                  <h3 class="font-bold text-slate-900 text-base">Weekly Study & Deadlines</h3>
-                </div>
-                <!-- Mini Day Strip -->
-                <div class="grid grid-cols-7 text-center text-[11px] font-medium text-slate-400 py-1.5 mb-2 border-b border-slate-100">
-                  <span>Sun</span>
-                  <span class="text-indigo-600 font-bold bg-indigo-50 rounded-md py-0.5">Mon</span>
-                  <span>Tue</span>
-                  <span>Wed</span>
-                  <span>Thu</span>
-                  <span>Fri</span>
-                  <span>Sat</span>
-                </div>
-                <div id="dash-deadlines-list" class="space-y-2 max-h-44 overflow-y-auto">
-                  <!-- Populated dynamically -->
-                </div>
+          <section aria-label="Company micro-projects">
+            <div class="mb-3.5 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2">
+                <h2 class="text-sm font-extrabold text-slate-900 lg:text-base">Company Micro-Projects</h2>
+                <span class="rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-bold text-red-600">Hiring</span>
               </div>
+              <button onclick="navigateTo('projects')" class="min-h-9 rounded-xl px-3 text-xs font-semibold text-slate-400 transition hover:bg-blue-50 hover:text-blue-700">See All</button>
             </div>
-          </div>
+            <div id="dash-matched-projects" class="grid grid-cols-1 gap-3.5 2xl:grid-cols-2">
+              <!-- Projects loaded from the API -->
+            </div>
+            <p class="sr-only" id="dash-project-match-badge">0 Open</p>
+          </section>
+
         </main>
+
+        <aside aria-label="Profile, activity, calendar and tasks" class="flex min-w-0 flex-col gap-4 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
+          <section class="dashboard-widget overflow-hidden rounded-3xl border border-slate-100 bg-white">
+            <div class="h-14 bg-gradient-to-r from-red-600 via-blue-700 to-slate-900"></div>
+            <div class="-mt-6 px-3.5 pb-3.5 text-center">
+              <div id="dash-profile-avatar" class="mx-auto flex h-12 w-12 items-center justify-center rounded-full border-4 border-white bg-slate-900 text-sm font-extrabold text-white shadow-sm">U</div>
+              <div class="mt-1.5 flex items-center justify-center gap-1">
+                <h2 id="dash-profile-name" class="max-w-[13rem] truncate text-sm font-extrabold text-slate-900">Student</h2>
+              </div>
+              <p id="dash-profile-email" class="truncate text-[11px] text-slate-400"></p>
+              <div class="mt-2 flex flex-wrap items-center justify-center gap-1.5">
+                <span id="rail-verification-badge" class="rounded-full bg-amber-50 px-2 py-1 text-[9px] font-bold text-amber-700">Not verified</span>
+              </div>
+              <p id="rail-personal-email" class="mt-2 truncate text-[10px] text-slate-500">Your account email</p>
+              <form id="rail-verification-form" onsubmit="submitRailVerification(event)" class="mt-2 space-y-2 text-left">
+                <div class="flex gap-1.5">
+                  <input id="rail-school-email" type="email" placeholder="you@connect.polyu.hk" aria-label="University or education email" required class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-2 py-2 text-[10px] focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-100" />
+                  <button id="rail-verification-submit" type="submit" class="min-h-9 shrink-0 rounded-xl bg-blue-600 px-2.5 py-2 text-[9px] font-bold text-white hover:bg-blue-700">Verify</button>
+                </div>
+                <div id="rail-code-group" class="hidden">
+                  <input id="rail-verification-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="6-digit code" aria-label="Email verification code" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-center text-xs tracking-[0.3em] focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-100" />
+                </div>
+                <p id="rail-verification-message" class="hidden text-[10px] leading-relaxed text-slate-500" aria-live="polite"></p>
+              </form>
+              <div class="mt-3.5 grid grid-cols-5 gap-1 border-t border-slate-200/70 pt-2.5 text-center">
+                <div>
+                  <i data-lucide="book-open" class="mx-auto h-3.5 w-3.5 text-slate-500"></i>
+                  <p id="dash-profile-course-count" class="mt-1 text-[11px] font-extrabold text-slate-800">0</p>
+                  <p class="text-[8px] font-semibold uppercase text-slate-400">Courses</p>
+                </div>
+                <div>
+                  <i data-lucide="file-text" class="mx-auto h-3.5 w-3.5 text-blue-600"></i>
+                  <p id="dash-profile-slide-count" class="mt-1 text-[11px] font-extrabold text-slate-800">0</p>
+                  <p class="text-[8px] font-semibold uppercase text-slate-400">Slides</p>
+                </div>
+                <div>
+                  <i data-lucide="award" class="mx-auto h-3.5 w-3.5 text-red-600"></i>
+                  <p id="dash-profile-exam-count" class="mt-1 text-[11px] font-extrabold text-slate-800">0</p>
+                  <p class="text-[8px] font-semibold uppercase text-slate-400">Exams</p>
+                </div>
+                <div>
+                  <i data-lucide="chart-no-axes-column-increasing" class="mx-auto h-3.5 w-3.5 text-slate-500"></i>
+                  <p id="dash-profile-average" class="mt-1 text-[11px] font-extrabold text-slate-800">—</p>
+                  <p class="text-[8px] font-semibold uppercase text-slate-400">Average</p>
+                </div>
+                <div>
+                  <i data-lucide="flame" class="mx-auto h-3.5 w-3.5 text-red-600"></i>
+                  <p><span id="study-streak-value" class="mt-1 inline-block text-[11px] font-extrabold text-slate-800">0</span></p>
+                  <p class="text-[8px] font-semibold uppercase text-slate-400">Streak</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="dashboard-widget order-3 rounded-3xl border border-slate-100 bg-white p-3.5 shadow-sm">
+            <div class="mb-2 flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-xs font-extrabold text-slate-900">Your Activity</h2>
+                <p class="mt-0.5 text-[10px] text-slate-400">Mock exam scores over time</p>
+              </div>
+              <div class="flex items-center gap-1 rounded-lg bg-slate-50 p-0.5" role="group" aria-label="Score chart date range">
+                <button type="button" data-score-range="7d" onclick="setDashboardScoreRange('7d')" aria-pressed="false" class="score-range-button min-h-8 rounded-md px-1.5 text-[9px] font-semibold text-slate-500 hover:bg-white">7d</button>
+                <button type="button" data-score-range="30d" onclick="setDashboardScoreRange('30d')" aria-pressed="false" class="score-range-button min-h-8 rounded-md px-1.5 text-[9px] font-semibold text-slate-500 hover:bg-white">30d</button>
+                <button type="button" data-score-range="all" onclick="setDashboardScoreRange('all')" aria-pressed="true" class="score-range-button min-h-8 rounded-md px-1.5 text-[9px] font-semibold text-slate-500 hover:bg-white">All</button>
+              </div>
+            </div>
+            <div id="dash-score-chart" class="min-h-36" aria-live="polite">
+              <!-- Populated from completed mock exams -->
+            </div>
+            <div class="mt-2 border-t border-slate-100 pt-2">
+              <p class="mb-1 text-[9px] font-bold uppercase tracking-wide text-slate-400">Practice sessions this week</p>
+              <div id="study-activity-bars" class="grid grid-cols-7 gap-2" aria-label="Mock exam activity this week"></div>
+            </div>
+            <div class="mt-2 border-t border-slate-100 pt-2">
+              <p class="mb-1 text-[9px] font-bold uppercase tracking-wide text-slate-400">Recent scores</p>
+              <div id="dash-past-scores" class="text-[10px] font-medium text-slate-500">No mock exams completed yet.</div>
+            </div>
+          </section>
+
+          <section class="dashboard-widget order-2 rounded-[1.5rem] border border-slate-200/80 bg-white p-5 shadow-sm">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-blue-700">This week</p>
+                <h2 id="dash-calendar-month" class="mt-1 text-xs font-extrabold text-slate-900">Study calendar</h2>
+              </div>
+              <i data-lucide="calendar-days" class="h-4 w-4 text-blue-600"></i>
+            </div>
+            <div id="dash-week-strip" role="group" aria-label="Current week with assignment and exam dates" class="mt-3 grid grid-cols-7 gap-1 text-center"></div>
+            <div class="mt-3 flex flex-wrap gap-3 border-t border-slate-100 pt-3 text-[9px] font-medium text-slate-500">
+              <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-rose-500"></span>Deadline</span>
+              <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-blue-500"></span>Exam</span>
+              <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-slate-300"></span>Today</span>
+            </div>
+          </section>
+
+          <section class="dashboard-widget order-4 rounded-[1.5rem] border border-slate-200/80 bg-white p-5 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-blue-700">Stay on track</p>
+                <h2 class="mt-1 text-base font-bold tracking-tight text-slate-900">Upcoming Task</h2>
+              </div>
+              <div class="flex items-center gap-1">
+                <span id="dash-pending-count" class="rounded-full bg-red-50 px-2 py-1 text-[10px] font-bold text-red-600">0</span>
+                <button onclick="navigateTo('assignments')" aria-label="View all assignments" class="min-h-9 min-w-9 inline-flex items-center justify-center rounded-xl text-blue-700 hover:bg-blue-50">
+                  <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+            <form onsubmit="addPersonalTask(event)" class="mt-3 flex gap-2">
+              <input id="personal-task-input" type="text" maxlength="160" placeholder="Add a personal task..." aria-label="New personal task" class="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-100" />
+              <button type="submit" class="min-h-9 rounded-xl bg-rose-600 px-3 text-[10px] font-bold text-white hover:bg-rose-700">+ Add Task</button>
+            </form>
+            <div id="personal-tasks-list" class="mt-3 space-y-2"></div>
+            <div class="my-3 border-t border-slate-100"></div>
+            <div id="dash-deadlines-list" class="space-y-2 max-h-52 overflow-y-auto">
+              <!-- Populated dynamically -->
+            </div>
+          </section>
+
+          <section class="dashboard-widget order-5 rounded-[1.5rem] border border-violet-100 bg-gradient-to-br from-violet-50 via-white to-fuchsia-50 p-5 shadow-sm">
+            <div class="flex items-start gap-3">
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-violet-600 text-white shadow-sm">
+                <i data-lucide="sparkles" class="h-5 w-5"></i>
+              </span>
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-violet-700">Personal study coach</p>
+                <h2 class="mt-1 text-base font-bold text-slate-900">Find your next focus</h2>
+              </div>
+            </div>
+            <p class="mt-3 text-xs leading-relaxed text-slate-600">Get a study plan based on your courses, notes, assignments, and recent exam scores.</p>
+            <p class="mt-2 text-[10px] leading-relaxed text-slate-500">Your account data is sent to Google Gemini only when you request an analysis.</p>
+            <button id="study-analysis-btn" onclick="analyzeMyStudyWorkspace()" class="mt-4 min-h-10 w-full rounded-xl bg-violet-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-violet-700 transition inline-flex items-center justify-center gap-2">
+              <i data-lucide="sparkles" class="h-4 w-4"></i><span>Build my study plan</span>
+            </button>
+            <div id="study-analysis-result" class="hidden mt-4" aria-live="polite"></div>
+          </section>
+        </aside>
       </div>
 
       <!-- ========================================================= -->
       <!-- VIEW 2: MY COURSES, SLIDES & ASSIGNMENT MANAGER           -->
       <!-- ========================================================= -->
       <div id="view-courses" class="app-view hidden space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200/90 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200/90 shadow-sm">
           <div>
             <h1 class="text-xl font-bold text-slate-900">My Courses, Lecture Slides & Assignments</h1>
             <p class="text-sm text-slate-500 mt-0.5">Upload lecture decks to extract AI study notes and track assignment deadlines.</p>
           </div>
-          <button onclick="openAddCourseModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition inline-flex items-center gap-2 self-start sm:self-auto">
+          <button onclick="openAddCourseModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition inline-flex items-center gap-2 self-start md:self-auto">
             <i data-lucide="plus" class="w-4 h-4"></i>
             <span>Add College Subject</span>
           </button>
@@ -641,12 +770,12 @@
         <div id="course-detail-workspace" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <!-- Left 7 Cols: Lecture Slides & AI Extraction -->
           <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm space-y-5">
-            <div class="flex items-center justify-between gap-3">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
                 <span id="detail-course-code" class="text-xs font-bold uppercase tracking-wider text-indigo-600">NO SUBJECT SELECTED</span>
                 <h2 id="detail-course-title" class="text-lg font-bold text-slate-900">Add a college subject to get started</h2>
               </div>
-              <div id="course-detail-actions" class="flex items-center gap-2">
+              <div id="course-detail-actions" class="flex flex-wrap items-center gap-2">
                 <button onclick="openUploadSlideModal()" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition inline-flex items-center gap-1.5">
                   <i data-lucide="upload-cloud" class="w-4 h-4"></i>
                   <span>Upload Lecture Slides</span>
@@ -664,7 +793,7 @@
 
           <!-- Right 5 Cols: Assignment Tracker -->
           <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm space-y-4">
-            <div class="flex items-center justify-between">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <h3 class="font-bold text-slate-900 text-base">Assignments & Syllabus Tasks</h3>
               <button onclick="openAddAssignmentModal()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700 inline-flex items-center gap-1">
                 <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Task
@@ -677,12 +806,46 @@
         </div>
       </div>
 
+      <div id="view-assignments" class="app-view hidden space-y-6">
+        <section class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
+          <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-blue-700">Your study plan</p>
+              <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-slate-900">Assignments</h1>
+              <p class="mt-1 text-sm text-slate-500">Track course work and personal tasks in one place.</p>
+            </div>
+            <button onclick="openAddAssignmentModal()" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-blue-700">
+              <i data-lucide="plus" class="h-4 w-4"></i>Add course assignment
+            </button>
+          </div>
+          <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <div class="rounded-xl bg-blue-50 p-3">
+              <div id="assignments-open-count" class="text-xl font-bold text-blue-800">0</div>
+              <div class="text-[10px] font-semibold uppercase tracking-wide text-blue-700">Open</div>
+            </div>
+            <div class="rounded-xl bg-emerald-50 p-3">
+              <div id="assignments-done-count" class="text-xl font-bold text-emerald-800">0</div>
+              <div class="text-[10px] font-semibold uppercase tracking-wide text-emerald-700">Completed</div>
+            </div>
+            <div class="col-span-2 rounded-xl bg-rose-50 p-3 sm:col-span-1">
+              <div id="assignments-personal-count" class="text-xl font-bold text-rose-800">0</div>
+              <div class="text-[10px] font-semibold uppercase tracking-wide text-rose-700">Personal tasks</div>
+            </div>
+          </div>
+        </section>
+        <form onsubmit="addPersonalTask(event)" class="flex gap-2 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm">
+          <input id="assignment-personal-task-input" type="text" maxlength="160" placeholder="Add a personal task..." aria-label="New personal task" class="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-100" />
+          <button type="submit" class="min-h-10 rounded-xl bg-rose-600 px-4 text-xs font-bold text-white hover:bg-rose-700">+ Add Task</button>
+        </form>
+        <div id="assignments-list" class="space-y-3" aria-live="polite"></div>
+      </div>
+
       <!-- ========================================================= -->
       <!-- VIEW 3: AI MOCK EXAMS (Matches 2nd Blue Design Screen)    -->
       <!-- ========================================================= -->
       <div id="view-exams" class="app-view hidden space-y-5">
         <!-- Breadcrumb & Title Header -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
             <div class="text-xs text-slate-500 flex items-center gap-1.5 mb-1">
               <span>My Courses</span>
@@ -816,6 +979,7 @@
                   <span id="exam-q-progress-text">Question 1 of 5</span>
                   <span>•</span>
                   <span class="text-indigo-600 font-semibold" id="exam-timer">44:59 remaining</span>
+                  <span id="exam-live-score" class="rounded-full bg-blue-50 px-2 py-0.5 font-bold text-blue-700">0 correct</span>
                 </div>
               </div>
               <button onclick="submitFullMockExam()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
@@ -845,6 +1009,7 @@
                   <div id="exam-options-container" class="space-y-2.5">
                     <!-- Populated dynamically -->
                   </div>
+                  <div id="exam-instant-feedback" class="hidden mt-3 rounded-xl border p-3 text-xs" role="status" aria-live="polite"></div>
 
                   <!-- Scratchpad / Short Answer -->
                   <div class="mt-4">
@@ -965,7 +1130,7 @@
           <div id="projects-verify-banner" class="bg-indigo-50/90 border border-indigo-200 rounded-xl p-3 flex items-center justify-between gap-3 shrink-0">
             <div class="flex items-center gap-2.5 text-xs text-indigo-950">
               <i data-lucide="mail-check" class="w-4 h-4 text-indigo-600 shrink-0"></i>
-              <span class="font-medium max-w-[210px]">Verify your school email to unlock exclusive paid-only micro-internships!</span>
+              <span class="font-medium max-w-[210px]">Verify a non-Gmail email to unlock exclusive paid-only micro-internships!</span>
             </div>
             <button onclick="openVerifyModal()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shrink-0 transition">
               Verify Now
@@ -1045,22 +1210,22 @@
       <!-- VIEW 5: VERIFIED PROOF-OF-WORK PORTFOLIO                  -->
       <!-- ========================================================= -->
       <div id="view-portfolio" class="app-view hidden space-y-6">
-        <div class="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div class="flex items-center gap-4">
             <div id="portfolio-initials" class="w-14 h-14 rounded-2xl bg-indigo-600 text-white font-bold text-xl flex items-center justify-center shadow-sm">
               AM
             </div>
             <div>
-              <div class="flex items-center gap-2">
-                <h1 id="portfolio-name" class="text-xl font-bold text-slate-900">Alex Morgan</h1>
+              <div class="flex flex-wrap items-center gap-2">
+                <h1 id="portfolio-name" class="break-words text-xl font-bold text-slate-900">Alex Morgan</h1>
                 <span id="portfolio-verified-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">
-                  Personal Account
+                  Email Not Verified
                 </span>
               </div>
               <p class="text-sm text-slate-500 mt-0.5">Verified Academic & Industry Proof-of-Work Transcript</p>
             </div>
           </div>
-          <button onclick="copyPortfolioLink()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition inline-flex items-center gap-2 self-start sm:self-auto">
+          <button onclick="copyPortfolioLink()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition inline-flex items-center gap-2 self-start lg:self-auto">
             <i data-lucide="share-2" class="w-4 h-4"></i>
             <span>Share Public Transcript Link</span>
           </button>
@@ -1087,7 +1252,7 @@
       <!-- VIEW 6: COMPANY / RECRUITER PORTAL                        -->
       <!-- ========================================================= -->
       <div id="view-recruiter" class="app-view hidden space-y-6">
-        <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-6 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/20 text-indigo-200 border border-indigo-400/30 mb-2">
               Employer & University Talent Sandbox
@@ -1095,7 +1260,7 @@
             <h1 class="text-xl font-bold">Company Micro-Project & Evaluation Portal</h1>
             <p class="text-xs text-slate-300 mt-1">Post scoped real-world challenges mapped to college subjects, review student submissions, and send fast-track interview invites.</p>
           </div>
-          <button onclick="openPostProjectModal()" class="px-4 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-semibold shadow-sm transition inline-flex items-center gap-2 shrink-0">
+          <button onclick="openPostProjectModal()" class="px-4 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-semibold shadow-sm transition inline-flex items-center gap-2 self-start lg:self-auto shrink-0">
             <i data-lucide="plus-circle" class="w-4 h-4"></i>
             <span>Post New Micro-Project</span>
           </button>
@@ -1124,13 +1289,14 @@
       </div>
 
     </div>
+    </div>
   </div>
 
   <!-- ========================================================= -->
   <!-- MODALS (School Email Verify, Add Course, Project Submit)  -->
   <!-- ========================================================= -->
 
-  <!-- Modal 1: Optional School Email Verification -->
+  <!-- Modal 1: Optional Email Verification -->
   <div id="modal-verify" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-center justify-between">
@@ -1139,8 +1305,8 @@
             <i data-lucide="graduation-cap" class="w-5 h-5"></i>
           </div>
           <div>
-            <h3 class="font-bold text-slate-900 text-base">Optional School Verification</h3>
-            <p class="text-xs text-slate-500">Keep your personal login, unlock verified perks</p>
+            <h3 class="font-bold text-slate-900 text-base">Verify Another Email</h3>
+            <p class="text-xs text-slate-500">Keep your personal login, unlock verified-email perks</p>
           </div>
         </div>
         <button onclick="closeModal('modal-verify')" class="text-slate-400 hover:text-slate-600">
@@ -1149,14 +1315,22 @@
       </div>
 
       <p class="text-xs text-slate-600 leading-relaxed">
-        Link your university email (<code class="bg-slate-100 px-1 py-0.5 rounded">.edu</code>, <code class="bg-slate-100 px-1 py-0.5 rounded">.ac.uk</code>, <code class="bg-slate-100 px-1 py-0.5 rounded">.edu.hk</code>) to unlock paid-only micro-internships and display a verified badge to recruiters.
+        Enter an email address from any domain except Gmail. We'll send a 6-digit code; your email is verified only after you enter the code.
       </p>
 
       <form onsubmit="submitEduVerification(event)" class="space-y-3">
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">University Email Address</label>
-          <input type="email" id="edu-email-input" placeholder="alex.morgan@university.edu" required
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address (Gmail isn't supported)</label>
+          <input type="email" id="edu-email-input" data-autofocus placeholder="you@connect.polyu.hk" required
             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div id="edu-code-section" class="hidden">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">6-Digit Verification Code</label>
+          <input type="text" id="edu-code-input" inputmode="numeric" pattern="[0-9]{6}" maxlength="6"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-center text-lg font-bold tracking-[0.35em] focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div id="edu-code-dev-box" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+          Local dev code: <code id="edu-code-dev-value" class="font-bold tracking-widest"></code>
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal('modal-verify')" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">
@@ -1184,7 +1358,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Course Code</label>
-            <input type="text" id="new-course-code" placeholder="e.g., STAT 310" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <input type="text" id="new-course-code" data-autofocus placeholder="e.g., STAT 310" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
           </div>
           <div class="sm:col-span-2">
             <label class="block font-semibold text-slate-700 mb-1">Subject Title</label>
@@ -1325,7 +1499,7 @@
         <div>
           <div class="flex items-center gap-2">
             <span id="modal-proj-company" class="text-xs font-bold uppercase tracking-wider text-indigo-600">Stripe</span>
-            <span id="modal-proj-verified-tag" class="hidden px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">Requires .edu Verification</span>
+            <span id="modal-proj-verified-tag" class="hidden px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">Requires Email Verification</span>
           </div>
           <h3 id="modal-proj-title" class="font-bold text-slate-900 text-lg mt-0.5">Build a Multi-Currency Subscription Checkout Flow</h3>
         </div>
@@ -1422,10 +1596,12 @@
       },
       role: 'student',
       activeTab: 'dashboard',
+      dashboardScoreRange: 'all',
       selectedCourseId: null,
       selectedProjectCategory: 'ALL',
       activeProjectId: null,
       courses: [],
+      personalTasks: [],
       projects: [],
       submissions: [],
       recruiterSubmissions: [],
@@ -1520,9 +1696,9 @@
     function renderAll() {
       updateUserUI();
       buildDynamicNotifications();
-      renderSidebarCourses();
       renderDashboard();
       renderCoursesView();
+      renderAssignmentsView();
       renderExamView();
       renderProjectsBoard();
       renderPortfolioView();
@@ -1536,7 +1712,7 @@
       if (!state.user.is_edu_verified) {
         notes.push({
           id: 'verify-edu',
-          text: 'Verify your university email anytime to unlock .edu-only paid micro-internships.',
+          text: 'Verify a non-Gmail email address to unlock verified-email projects.',
           time: 'Account',
           unread: true
         });
@@ -1669,7 +1845,7 @@
     async function loadUserWorkspace() {
       try {
         const [coursesRes, scoresRes, projectsRes, subsRes, recSubsRes] = await Promise.all([
-          fetch('/api/courses', { headers: getAuthHeaders() }),
+          fetch(`/api/courses/${encodeURIComponent(state.user.primary_email)}`, { headers: getAuthHeaders() }),
           fetch('/api/mock-exams/scores', { headers: getAuthHeaders() }),
           fetch('/api/projects', { headers: getAuthHeaders() }),
           fetch('/api/submissions?scope=student', { headers: getAuthHeaders() }),
@@ -1714,6 +1890,7 @@
         is_edu_verified: Boolean(user.is_edu_verified),
         is_email_verified: Boolean(user.is_email_verified)
       };
+      loadPersonalTasks();
       state.role = user.role === 'recruiter' ? 'recruiter' : 'student';
       state.examState.questionsByCourse = {};
       state.examState.sourceByCourse = {};
@@ -1936,6 +2113,8 @@
         }).catch(() => {});
       }
       localStorage.removeItem('lockin_token');
+      localStorage.removeItem('lockin_personal_email');
+      state.personalTasks = [];
       document.getElementById('profile-dropdown').classList.add('hidden');
       document.getElementById('app-shell').classList.add('hidden');
       document.getElementById('auth-screen').classList.remove('hidden');
@@ -1943,19 +2122,61 @@
     }
 
     function openVerifyModal() {
-      document.getElementById('modal-verify').classList.remove('hidden');
+      document.getElementById('edu-code-section').classList.add('hidden');
+      document.getElementById('edu-code-dev-box').classList.add('hidden');
+      document.getElementById('edu-code-input').required = false;
+      document.getElementById('edu-code-input').value = '';
+      const submitButton = document.querySelector('#modal-verify button[type="submit"]');
+      if (submitButton) submitButton.textContent = 'Send Verification Code';
+      document.getElementById('edu-email-input').disabled = false;
+      openModal('modal-verify');
     }
 
     async function submitEduVerification(e) {
       e.preventDefault();
       const eduEmail = document.getElementById('edu-email-input').value.trim();
+      const codeInput = document.getElementById('edu-code-input');
+      const codeSection = document.getElementById('edu-code-section');
+      const submitButton = e.submitter;
+      const token = localStorage.getItem('lockin_token');
       try {
+        if (codeSection.classList.contains('hidden')) {
+          const res = await fetch('/api/auth/verify-school/send-code', {
+            method: 'POST',
+            headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify({
+              personal_email: state.user.primary_email,
+              school_email: eduEmail
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            showToast(data.detail || 'Please enter a valid institutional email.', 'amber');
+            return;
+          }
+          codeSection.classList.remove('hidden');
+          codeInput.required = true;
+          document.getElementById('edu-email-input').disabled = true;
+          if (submitButton) submitButton.textContent = 'Verify & Link Email';
+          if (data.dev_code) {
+            document.getElementById('edu-code-dev-value').textContent = data.dev_code;
+            document.getElementById('edu-code-dev-box').classList.remove('hidden');
+          } else {
+            document.getElementById('edu-code-dev-box').classList.add('hidden');
+          }
+          codeInput.focus();
+          showToast('Enter the 6-digit code sent to your email address.', 'indigo');
+          return;
+        }
+
+        const code = codeInput.value.trim();
         const res = await fetch('/api/auth/verify-school', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify({
             personal_email: state.user.primary_email,
-            school_email: eduEmail
+            school_email: eduEmail,
+            code
           })
         });
         const data = await res.json();
@@ -1973,6 +2194,82 @@
       }
     }
 
+    async function submitRailVerification(event) {
+      event.preventDefault();
+      const emailInput = document.getElementById('rail-school-email');
+      const codeInput = document.getElementById('rail-verification-code');
+      const codeGroup = document.getElementById('rail-code-group');
+      const message = document.getElementById('rail-verification-message');
+      const button = document.getElementById('rail-verification-submit');
+      const personalEmail = localStorage.getItem('lockin_personal_email') || state.user.primary_email;
+      const schoolEmail = emailInput.value.trim();
+      button.disabled = true;
+
+      try {
+        if (codeGroup.classList.contains('hidden')) {
+          const response = await fetch('/api/auth/verify-school/send-code', {
+            method: 'POST',
+            headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify({ personal_email: personalEmail, school_email: schoolEmail })
+          });
+          const data = await response.json();
+          if (!response.ok) {
+            message.textContent = data.detail || 'Could not send a verification code.';
+            message.className = 'text-[10px] leading-relaxed text-rose-600';
+            message.classList.remove('hidden');
+            return;
+          }
+          codeGroup.classList.remove('hidden');
+          codeInput.required = true;
+          emailInput.disabled = true;
+          button.textContent = 'Verify Email';
+          message.textContent = data.dev_code
+            ? `Development code: ${data.dev_code}`
+            : 'Code sent. Enter the six-digit code from your email.';
+          message.className = 'text-[10px] leading-relaxed text-blue-700';
+          message.classList.remove('hidden');
+          codeInput.focus();
+          return;
+        }
+
+        const response = await fetch('/api/auth/verify-school', {
+          method: 'POST',
+          headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({
+            personal_email: personalEmail,
+            school_email: schoolEmail,
+            code: codeInput.value.trim()
+          })
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          message.textContent = data.detail || 'The verification code was not accepted.';
+          message.className = 'text-[10px] leading-relaxed text-rose-600';
+          message.classList.remove('hidden');
+          return;
+        }
+
+        state.user.school_email = data.school_email;
+        state.user.is_edu_verified = Boolean(data.is_edu_verified);
+        emailInput.disabled = false;
+        emailInput.value = '';
+        codeInput.value = '';
+        codeInput.required = false;
+        codeGroup.classList.add('hidden');
+        message.classList.add('hidden');
+        button.textContent = 'Send verification code';
+        renderAll();
+        showToast('Education email verified.', 'emerald');
+      } catch (error) {
+        console.error('Rail email verification failed:', error);
+        message.textContent = 'Could not reach the verification service.';
+        message.className = 'text-[10px] leading-relaxed text-rose-600';
+        message.classList.remove('hidden');
+      } finally {
+        button.disabled = false;
+      }
+    }
+
     function updateUserUI() {
       const firstName = state.user.name.split(' ')[0];
       const initials = state.user.name
@@ -1981,53 +2278,66 @@
         .slice(0, 2)
         .map(part => part[0].toUpperCase())
         .join('') || 'U';
+      const isPublicPortfolio = state.user.primary_email === 'Public Verified Transcript';
+      if (!isPublicPortfolio && state.user.id !== null) {
+        localStorage.setItem('lockin_personal_email', state.user.primary_email);
+      }
       document.getElementById('header-user-initials').textContent = initials;
       document.getElementById('portfolio-initials').textContent = initials;
       document.getElementById('header-user-name').textContent = state.user.name;
       document.getElementById('header-user-email').textContent = state.user.primary_email;
+      document.getElementById('header-greeting-name').textContent = firstName;
       document.getElementById('menu-user-name').textContent = state.user.name;
       document.getElementById('menu-user-email').textContent = state.user.primary_email;
       document.getElementById('dash-first-name').textContent = firstName;
+      document.getElementById('dash-profile-avatar').textContent = initials;
+      document.getElementById('dash-profile-name').textContent = state.user.name;
+      document.getElementById('dash-profile-email').textContent = state.user.primary_email;
+      document.getElementById('rail-personal-email').textContent = isPublicPortfolio
+        ? 'Public portfolio view'
+        : localStorage.getItem('lockin_personal_email') || state.user.primary_email;
+      document.getElementById('rail-verification-badge').textContent = state.user.is_edu_verified ? 'edu Verified' : 'Not verified';
+      document.getElementById('rail-verification-badge').className = state.user.is_edu_verified
+        ? 'rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-bold text-emerald-700'
+        : 'rounded-full bg-amber-50 px-2 py-0.5 text-[9px] font-bold text-amber-700';
+      document.getElementById('rail-verification-form').classList.toggle('hidden', state.user.is_edu_verified || isPublicPortfolio);
       document.getElementById('portfolio-name').textContent = state.user.name;
 
       const verifyPill = document.getElementById('nav-verify-pill');
       const menuBadge = document.getElementById('menu-edu-badge');
-      const sidebarVerify = document.getElementById('sidebar-verify-card');
       const projectsBanner = document.getElementById('projects-verify-banner');
       const portfolioBadge = document.getElementById('portfolio-verified-badge');
 
       if (state.user.is_edu_verified) {
-        verifyPill.innerHTML = `<i data-lucide="badge-check" class="w-3.5 h-3.5 text-emerald-600"></i><span class="text-emerald-700">Verified Student</span>`;
-        verifyPill.className = 'hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 transition';
-        menuBadge.textContent = `✓ Verified (${state.user.school_email})`;
+        verifyPill.innerHTML = `<i data-lucide="badge-check" class="w-4 h-4 text-emerald-600"></i><span>Verified Email</span>`;
+        verifyPill.className = 'hidden xl:inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-emerald-100 bg-emerald-50 text-emerald-700 transition text-xs font-semibold';
+        menuBadge.textContent = `✓ Email Verified (${state.user.school_email})`;
         menuBadge.className = 'mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-50 text-emerald-700';
-        if (sidebarVerify) sidebarVerify.classList.add('hidden');
         if (projectsBanner) {
           projectsBanner.innerHTML = `
             <div class="flex items-center gap-2 text-xs text-emerald-800 font-semibold">
               <i data-lucide="badge-check" class="w-4 h-4 text-emerald-600"></i>
-              <span>School Email Verified (${escapeHtml(state.user.school_email)}) — All Paid Projects Unlocked!</span>
+              <span>Email Verified (${escapeHtml(state.user.school_email)}) — Paid Projects Unlocked!</span>
             </div>`;
           projectsBanner.className = 'bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center justify-between shrink-0';
         }
-        portfolioBadge.textContent = `✓ Verified Student (${state.user.school_email})`;
+        portfolioBadge.textContent = `✓ Verified Email (${state.user.school_email})`;
         portfolioBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
       } else {
-        verifyPill.innerHTML = `<i data-lucide="shield-alert" class="w-3.5 h-3.5 text-indigo-600"></i><span>Verify School Email</span>`;
-        verifyPill.className = 'hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200/70 transition';
-        menuBadge.textContent = 'Personal Account (Unverified .edu)';
+        verifyPill.innerHTML = `<i data-lucide="shield-alert" class="w-4 h-4"></i><span>Verify Email</span>`;
+        verifyPill.className = 'hidden xl:inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-violet-100 bg-violet-50 text-violet-700 hover:bg-violet-100 transition text-xs font-semibold';
+        menuBadge.textContent = 'Email Not Verified';
         menuBadge.className = 'mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 text-slate-600';
-        if (sidebarVerify) sidebarVerify.classList.remove('hidden');
         if (projectsBanner) {
           projectsBanner.innerHTML = `
             <div class="flex items-center gap-2.5 text-xs text-indigo-950">
               <i data-lucide="mail-check" class="w-4 h-4 text-indigo-600 shrink-0"></i>
-              <span class="font-medium max-w-[210px]">Verify your school email to unlock exclusive paid-only micro-internships!</span>
+              <span class="font-medium max-w-[210px]">Verify a non-Gmail email to unlock exclusive paid-only micro-internships!</span>
             </div>
             <button onclick="openVerifyModal()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shrink-0 transition">Verify Now</button>`;
           projectsBanner.className = 'bg-indigo-50/90 border border-indigo-200 rounded-xl p-3 flex items-center justify-between gap-3 shrink-0';
         }
-        portfolioBadge.textContent = 'Personal Account';
+        portfolioBadge.textContent = 'Email Not Verified';
         portfolioBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600';
       }
 
@@ -2036,12 +2346,12 @@
       const btnRecruiter = document.getElementById('role-btn-recruiter');
       const switchLabel = document.getElementById('switch-role-label');
       if (state.role === 'student') {
-        btnStudent.className = 'px-2.5 py-1 rounded-lg bg-white text-indigo-700 shadow-sm transition';
-        btnRecruiter.className = 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition';
+        btnStudent.className = 'px-3 py-2 rounded-xl bg-white text-violet-700 shadow-sm transition';
+        btnRecruiter.className = 'px-3 py-2 rounded-xl text-slate-500 hover:text-slate-900 transition';
         switchLabel.textContent = 'Company Portal';
       } else {
-        btnRecruiter.className = 'px-2.5 py-1 rounded-lg bg-white text-indigo-700 shadow-sm transition';
-        btnStudent.className = 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition';
+        btnRecruiter.className = 'px-3 py-2 rounded-xl bg-white text-violet-700 shadow-sm transition';
+        btnStudent.className = 'px-3 py-2 rounded-xl text-slate-500 hover:text-slate-900 transition';
         switchLabel.textContent = 'Student View';
       }
     }
@@ -2054,12 +2364,15 @@
       document.querySelectorAll('.app-view').forEach(v => v.classList.add('hidden'));
       const target = document.getElementById(`view-${tabId}`);
       if (target) target.classList.remove('hidden');
+      if (tabId === 'assignments') renderAssignmentsView();
 
       document.querySelectorAll('.nav-tab').forEach(btn => {
         if (btn.dataset.tab === tabId) {
           btn.classList.add('tab-active');
+          btn.setAttribute('aria-current', 'page');
         } else {
           btn.classList.remove('tab-active');
+          btn.removeAttribute('aria-current');
         }
       });
 
@@ -2067,6 +2380,12 @@
         state.role = 'recruiter';
       } else {
         state.role = 'student';
+      }
+      document.getElementById('mobile-search-panel').classList.add('hidden');
+      document.getElementById('mobile-search-toggle').setAttribute('aria-expanded', 'false');
+      if (window.matchMedia('(max-width: 767px)').matches) {
+        document.getElementById('main-navigation').classList.add('hidden');
+        document.getElementById('mobile-nav-toggle').setAttribute('aria-expanded', 'false');
       }
       updateUserUI();
       lucide.createIcons();
@@ -2091,6 +2410,23 @@
       document.getElementById('notif-dropdown').classList.add('hidden');
     }
 
+    function toggleMobileSearch() {
+      const panel = document.getElementById('mobile-search-panel');
+      const button = document.getElementById('mobile-search-toggle');
+      const isOpening = panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !isOpening);
+      button.setAttribute('aria-expanded', String(isOpening));
+      if (isOpening) document.getElementById('mobile-global-search').focus();
+    }
+
+    function toggleMobileNavigation() {
+      const nav = document.getElementById('main-navigation');
+      const button = document.getElementById('mobile-nav-toggle');
+      const isOpening = nav.classList.contains('hidden');
+      nav.classList.toggle('hidden', !isOpening);
+      button.setAttribute('aria-expanded', String(isOpening));
+    }
+
     function markAllRead() {
       state.notifications.forEach(n => n.unread = false);
       document.getElementById('notif-dot').classList.add('hidden');
@@ -2108,88 +2444,538 @@
     }
 
     function handleGlobalSearch(query) {
+      ['global-search', 'mobile-global-search'].forEach(id => {
+        const input = document.getElementById(id);
+        if (input.value !== query) input.value = query;
+      });
       const q = query.trim().toLowerCase();
-      if (!q) return;
-      if (q.includes('stripe') || q.includes('google') || q.includes('project') || q.includes('intern')) {
-        navigateTo('projects');
-        document.getElementById('proj-search-input').value = query;
-        renderProjectsBoard();
-      } else if (q.includes('exam') || q.includes('mock') || q.includes('quiz')) {
-        navigateTo('exams');
+      const panels = ['global-search-results', 'mobile-search-results']
+        .map(id => document.getElementById(id))
+        .filter(Boolean);
+      if (!q) {
+        panels.forEach(panel => panel.classList.add('hidden'));
+        return;
       }
+
+      const courseMatches = state.courses.filter(course =>
+        `${course.code} ${course.title}`.toLowerCase().includes(q)
+      ).slice(0, 5);
+      const slideMatches = state.courses.flatMap(course => course.slides
+        .filter(slide => `${slide.title} ${slide.summary}`.toLowerCase().includes(q))
+        .map(slide => ({ course, slide }))
+      ).slice(0, 5);
+      const results = [
+        ...courseMatches.map(course => `
+          <button onclick="openCourseDetail('${escapeHtml(course.id)}'); hideGlobalSearchResults()" class="w-full rounded-xl px-3 py-2 text-left hover:bg-blue-50">
+            <span class="block text-[9px] font-bold uppercase tracking-wide text-blue-700">Course · ${escapeHtml(course.code)}</span>
+            <span class="block truncate text-xs font-semibold text-slate-800">${escapeHtml(course.title)}</span>
+          </button>
+        `),
+        ...slideMatches.map(({ course, slide }) => `
+          <button onclick="openSlideViewer('${escapeHtml(course.id)}', '${escapeHtml(slide.id)}'); hideGlobalSearchResults()" class="w-full rounded-xl px-3 py-2 text-left hover:bg-blue-50">
+            <span class="block text-[9px] font-bold uppercase tracking-wide text-rose-600">Slide · ${escapeHtml(course.code)}</span>
+            <span class="block truncate text-xs font-semibold text-slate-800">${escapeHtml(slide.title)}</span>
+          </button>
+        `)
+      ];
+      const content = results.length
+        ? results.join('')
+        : '<p class="px-3 py-4 text-center text-xs text-slate-500">No matching courses or slides.</p>';
+      panels.forEach(panel => {
+        panel.innerHTML = content;
+        panel.classList.remove('hidden');
+      });
+    }
+
+    function hideGlobalSearchResults() {
+      ['global-search-results', 'mobile-search-results'].forEach(id => {
+        document.getElementById(id)?.classList.add('hidden');
+      });
     }
 
     // =========================================================
     // DASHBOARD RENDERING
     // =========================================================
-    function renderSidebarCourses() {
-      const list = document.getElementById('sidebar-course-list');
-      list.innerHTML = state.courses.map(c => `
-        <button onclick="openCourseDetail('${escapeHtml(c.id)}')"
-          class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium ${state.selectedCourseId === c.id ? 'text-indigo-700 bg-indigo-50/80 font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'} truncate transition">
-          ${escapeHtml(c.code)}: ${escapeHtml(c.title)}
-        </button>
-      `).join('') || `<div class="text-[11px] text-slate-400 py-1">No subjects yet</div>`;
+    function setDashboardScoreRange(range) {
+      state.dashboardScoreRange = range;
+      renderDashboardScoreChart();
+    }
+
+    function openFeaturedCourse() {
+      const course = state.courses.find(item => item.id === state.selectedCourseId) || state.courses[0];
+      if (course) {
+        openCourseDetail(course.id);
+      } else {
+        openAddCourseModal();
+      }
+    }
+
+    function handleFeaturedSlideUpload(input) {
+      const file = input.files?.[0];
+      input.value = '';
+      if (file) uploadFeaturedSlide(file);
+    }
+
+    function handleFeaturedSlideDrop(event) {
+      event.preventDefault();
+      const banner = event.currentTarget;
+      banner.classList.remove('ring-2', 'ring-blue-400');
+      const file = event.dataTransfer?.files?.[0];
+      if (file) uploadFeaturedSlide(file);
+    }
+
+    async function uploadFeaturedSlide(file) {
+      const course = state.courses.find(item => item.id === state.selectedCourseId) || state.courses[0];
+      if (!course) {
+        openAddCourseModal();
+        showToast('Add a course before uploading lecture slides.', 'amber');
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('personal_email', state.user.primary_email);
+      formData.append('title', file.name);
+      formData.append('file', file);
+      const uploadButton = document.getElementById('featured-slide-upload-button');
+      if (uploadButton) uploadButton.disabled = true;
+      try {
+        const response = await fetch(`/api/courses/${course.id}/upload-slide`, {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: formData
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          showToast(data.detail || 'Could not upload lecture file.', 'amber');
+          return;
+        }
+        course.slides.push(data.slide);
+        course.progress = Math.min(100, Number(course.progress || 0) + 8);
+        state.selectedCourseId = course.id;
+        renderAll();
+        showToast(`Uploaded "${data.slide.title}" and indexed its content.`, 'emerald');
+      } catch (error) {
+        console.error('Featured course upload failed:', error);
+        showToast('Could not reach the course upload service.', 'amber');
+      } finally {
+        if (uploadButton) uploadButton.disabled = false;
+      }
+    }
+
+    function renderDashboardScoreChart() {
+      const chart = document.getElementById('dash-score-chart');
+      const now = new Date();
+      const cutoffDays = { '7d': 7, '30d': 30 };
+      const cutoff = cutoffDays[state.dashboardScoreRange]
+        ? new Date(now.getTime() - cutoffDays[state.dashboardScoreRange] * 24 * 60 * 60 * 1000)
+        : null;
+      const scores = state.pastQuizScores
+        .map(score => ({ ...score, value: Number(score.score), date: new Date(score.created_at) }))
+        .filter(score => Number.isFinite(score.value) && !Number.isNaN(score.date.getTime()) && (!cutoff || score.date >= cutoff))
+        .sort((a, b) => a.date - b.date)
+        .slice(-6);
+
+      document.querySelectorAll('.score-range-button').forEach(button => {
+        const active = button.dataset.scoreRange === state.dashboardScoreRange;
+        button.setAttribute('aria-pressed', String(active));
+        button.className = `score-range-button min-h-9 rounded-lg px-2.5 text-[11px] font-semibold transition ${
+          active           ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-500 hover:bg-white'
+        }`;
+      });
+
+      if (!scores.length) {
+        const hasPastScores = state.pastQuizScores.length > 0;
+        chart.innerHTML = `
+          <div class="grid min-h-48 place-items-center rounded-2xl bg-slate-50/80 px-5 py-8 text-center">
+            <div>
+              <span class="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
+                <i data-lucide="chart-no-axes-combined" class="h-5 w-5"></i>
+              </span>
+              <p class="mt-3 text-sm font-semibold text-slate-800">${hasPastScores ? 'No scores in this date range' : 'Your score trend will show here'}</p>
+              <p class="mt-1 text-xs text-slate-500">${hasPastScores ? 'Try another range to see your previous attempts.' : 'Complete a mock exam to start tracking your progress.'}</p>
+              <button onclick="${hasPastScores ? "setDashboardScoreRange('all')" : "navigateTo('exams')"}" class="mt-3 min-h-9 rounded-lg px-3 text-xs font-semibold text-blue-700 hover:bg-blue-100">${hasPastScores ? 'Show all scores' : 'Explore mock exams'}</button>
+            </div>
+          </div>`;
+        lucide.createIcons();
+        return;
+      }
+
+      const width = 640;
+      const height = 220;
+      const left = 40;
+      const right = 18;
+      const top = 18;
+      const bottom = 38;
+      const plotWidth = width - left - right;
+      const plotHeight = height - top - bottom;
+      const points = scores.map((score, index) => ({
+        ...score,
+        x: scores.length === 1 ? left + plotWidth / 2 : left + index * plotWidth / (scores.length - 1),
+        y: top + plotHeight - Math.max(0, Math.min(100, score.value)) * plotHeight / 100
+      }));
+      const linePath = points.reduce((path, point, index) => {
+        if (index === 0) return `M ${point.x.toFixed(1)} ${point.y.toFixed(1)}`;
+        const previous = points[index - 1];
+        const controlX = ((previous.x + point.x) / 2).toFixed(1);
+        return `${path} C ${controlX} ${previous.y.toFixed(1)}, ${controlX} ${point.y.toFixed(1)}, ${point.x.toFixed(1)} ${point.y.toFixed(1)}`;
+      }, '');
+      const guides = [0, 50, 100].map(value => {
+        const y = top + plotHeight - value * plotHeight / 100;
+        return `<g><line x1="${left}" y1="${y}" x2="${width - right}" y2="${y}" stroke="#e9e5f2" stroke-width="1"/><text x="0" y="${y + 4}" fill="#94a3b8" font-size="10">${value}%</text></g>`;
+      }).join('');
+      const markers = points.map(point => {
+        const dateLabel = point.date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+        return `<g><circle cx="${point.x}" cy="${point.y}" r="5" fill="#2563eb" stroke="#fff" stroke-width="3"><title>${escapeHtml(point.course)}: ${Math.round(point.value)}% on ${dateLabel}</title></circle><text x="${point.x}" y="${height - 12}" text-anchor="middle" fill="#64748b" font-size="10">${dateLabel}</text></g>`;
+      }).join('');
+
+      chart.innerHTML = `
+        <svg class="w-full" viewBox="0 0 ${width} ${height}" role="img" aria-label="Mock exam scores over time">
+          ${guides}
+          <path d="${linePath}" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          ${markers}
+        </svg>
+        <div class="mt-1 flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
+          <span class="text-slate-500">${scores.length} recent attempt${scores.length === 1 ? '' : 's'}</span>
+          <span class="font-semibold text-blue-700">Latest: ${Math.round(points[points.length - 1].value)}%</span>
+        </div>`;
+    }
+
+    function personalTaskStorageKey() {
+      return state.user.id ? `lockin_personal_tasks_${state.user.id}` : null;
+    }
+
+    function loadPersonalTasks() {
+      const key = personalTaskStorageKey();
+      if (!key) {
+        state.personalTasks = [];
+        return;
+      }
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(key) || '[]');
+        state.personalTasks = Array.isArray(saved)
+          ? saved.filter(task => task && typeof task.id === 'string' && typeof task.title === 'string')
+            .map(task => ({ id: task.id, title: task.title, done: Boolean(task.done) }))
+          : [];
+      } catch (error) {
+        console.error('Could not read saved personal tasks:', error);
+        state.personalTasks = [];
+      }
+    }
+
+    function savePersonalTasks() {
+      const key = personalTaskStorageKey();
+      if (!key) {
+        showToast('Sign in before saving personal tasks.', 'amber');
+        return false;
+      }
+      try {
+        localStorage.setItem(key, JSON.stringify(state.personalTasks));
+        return true;
+      } catch (error) {
+        console.error('Could not save personal tasks:', error);
+        showToast('Could not save this task in your browser storage.', 'amber');
+        return false;
+      }
+    }
+
+    function addPersonalTask(event) {
+      event.preventDefault();
+      const input = ['personal-task-input', 'assignment-personal-task-input']
+        .map(id => document.getElementById(id))
+        .find(element => element && !element.closest('.app-view.hidden'));
+      if (!input) return;
+      const title = input.value.trim();
+      if (!title) return;
+
+      const task = {
+        id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        title,
+        done: false
+      };
+      state.personalTasks.unshift(task);
+      if (!savePersonalTasks()) {
+        state.personalTasks = state.personalTasks.filter(item => item.id !== task.id);
+        return;
+      }
+      input.value = '';
+      renderDashboard();
+      renderAssignmentsView();
+      showToast('Personal task added.', 'emerald');
+    }
+
+    function togglePersonalTask(taskId) {
+      const task = state.personalTasks.find(item => item.id === taskId);
+      if (!task) return;
+      task.done = !task.done;
+      if (!savePersonalTasks()) {
+        task.done = !task.done;
+        return;
+      }
+      renderDashboard();
+      renderAssignmentsView();
+    }
+
+    function deletePersonalTask(taskId) {
+      const previousTasks = state.personalTasks;
+      state.personalTasks = previousTasks.filter(item => item.id !== taskId);
+      if (!savePersonalTasks()) {
+        state.personalTasks = previousTasks;
+        return;
+      }
+      renderDashboard();
+      renderAssignmentsView();
+    }
+
+    function renderPersonalTasks() {
+      const list = document.getElementById('personal-tasks-list');
+      list.innerHTML = state.personalTasks.map(task => `
+        <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50 px-3 py-2">
+          <label class="flex min-w-0 items-center gap-2">
+            <input type="checkbox" ${task.done ? 'checked' : ''} onchange="togglePersonalTask('${escapeHtml(task.id)}')" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+            <span class="truncate text-[11px] ${task.done ? 'text-slate-400 line-through' : 'font-medium text-slate-700'}">${escapeHtml(task.title)}</span>
+          </label>
+          <button type="button" onclick="deletePersonalTask('${escapeHtml(task.id)}')" aria-label="Delete task ${escapeHtml(task.title)}" class="min-h-8 min-w-8 rounded-lg text-slate-400 hover:bg-white hover:text-rose-600">
+            <i data-lucide="x" class="mx-auto h-3.5 w-3.5"></i>
+          </button>
+        </div>
+      `).join('') || '<p class="py-1 text-[10px] text-slate-400">No personal tasks yet.</p>';
+      lucide.createIcons();
+    }
+
+    function assignmentDateKey(value, referenceDate) {
+      const raw = String(value || '').trim();
+      if (!raw) return null;
+      let parsed;
+      if (/^\d{4}-\d{2}-\d{2}/.test(raw)) {
+        const [year, month, day] = raw.slice(0, 10).split('-').map(Number);
+        parsed = new Date(year, month - 1, day);
+      } else {
+        const dateText = /\b\d{4}\b/.test(raw) ? raw : `${raw} ${referenceDate.getFullYear()}`;
+        parsed = new Date(dateText);
+        if (Number.isNaN(parsed.getTime())) return null;
+      }
+      return Number.isNaN(parsed.getTime()) ? null : parsed.toDateString();
+    }
+
+    function renderDashboardActivity(today = new Date()) {
+      const dayKey = date => date.toDateString();
+      const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const weekStart = new Date(startOfToday);
+      weekStart.setDate(startOfToday.getDate() - startOfToday.getDay());
+      const examDays = new Set();
+      const examCounts = Array(7).fill(0);
+
+      state.pastQuizScores.forEach(score => {
+        const date = new Date(score.created_at);
+        if (Number.isNaN(date.getTime())) return;
+        const normalized = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        examDays.add(dayKey(normalized));
+        const offset = Math.round((normalized - weekStart) / 86400000);
+        if (offset >= 0 && offset < 7) examCounts[offset]++;
+      });
+
+      let cursor = new Date(startOfToday);
+      if (!examDays.has(dayKey(cursor))) cursor.setDate(cursor.getDate() - 1);
+      let streak = 0;
+      while (examDays.has(dayKey(cursor))) {
+        streak++;
+        cursor.setDate(cursor.getDate() - 1);
+      }
+      document.getElementById('study-streak-value').textContent = streak;
+
+      const maxCount = Math.max(1, ...examCounts);
+      document.getElementById('study-activity-bars').innerHTML = examCounts.map((count, index) => {
+        const day = new Date(weekStart);
+        day.setDate(weekStart.getDate() + index);
+        const height = count ? Math.max(8, Math.round((count / maxCount) * 34)) : 4;
+        return `<div class="flex flex-col items-center gap-1" title="${day.toLocaleDateString(undefined, { weekday: 'long' })}: ${count} exam practice session${count === 1 ? '' : 's'}">
+          <span class="flex h-9 w-full items-end justify-center"><span class="w-3 rounded-t-md ${count ? (index % 2 ? 'bg-blue-500' : 'bg-rose-500') : 'bg-slate-200'}" style="height:${height}px"></span></span>
+          <span class="text-[9px] font-medium text-slate-400">${day.toLocaleDateString(undefined, { weekday: 'short' })}</span>
+        </div>`;
+      }).join('');
+
+      const assignmentDays = new Set(
+        state.courses.flatMap(course => course.assignments
+          .filter(assignment => !assignment.done)
+          .map(assignment => assignmentDateKey(assignment.due, today))
+          .filter(Boolean))
+      );
+      document.getElementById('dash-calendar-month').textContent = new Intl.DateTimeFormat(undefined, {
+        month: 'long', year: 'numeric'
+      }).format(today);
+      document.getElementById('dash-week-strip').innerHTML = Array.from({ length: 7 }, (_, index) => {
+        const day = new Date(weekStart);
+        day.setDate(weekStart.getDate() + index);
+        const key = dayKey(day);
+        const isToday = key === dayKey(startOfToday);
+        const hasAssignment = assignmentDays.has(key);
+        const hasExam = examDays.has(key);
+        return `<span ${isToday ? 'aria-current="date"' : ''} aria-label="${day.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}${hasAssignment ? ', assignment due' : ''}${hasExam ? ', mock exam activity' : ''}" class="flex min-w-0 flex-col items-center gap-1 rounded-xl border px-1 py-2 ${isToday ? 'border-blue-300 bg-blue-50 text-blue-800' : 'border-transparent text-slate-500'}">
+          <span class="text-[9px] font-semibold uppercase">${day.toLocaleDateString(undefined, { weekday: 'short' })}</span>
+          <span class="text-xs font-bold">${day.getDate()}</span>
+          <span class="flex h-1.5 items-center gap-0.5">
+            ${hasAssignment ? '<i class="h-1.5 w-1.5 rounded-full bg-rose-500"></i>' : ''}
+            ${hasExam ? '<i class="h-1.5 w-1.5 rounded-full bg-blue-500"></i>' : ''}
+          </span>
+        </span>`;
+      }).join('');
+    }
+
+    function renderAssignmentsView() {
+      const list = document.getElementById('assignments-list');
+      if (!list) return;
+      const assignments = state.courses.flatMap(course => course.assignments.map(assignment => ({
+        ...assignment, courseId: course.id, courseCode: course.code
+      })));
+      const openCount = assignments.filter(assignment => !assignment.done).length;
+      const doneCount = assignments.length - openCount;
+      document.getElementById('assignments-open-count').textContent = openCount;
+      document.getElementById('assignments-done-count').textContent = doneCount;
+      document.getElementById('assignments-personal-count').textContent = state.personalTasks.filter(task => !task.done).length;
+
+      const courseRows = assignments.map(assignment => `
+        <article class="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+          <label class="flex min-w-0 items-start gap-3">
+            <input type="checkbox" ${assignment.done ? 'checked' : ''} onchange="toggleAssignment('${escapeHtml(assignment.courseId)}', '${escapeHtml(assignment.id)}')" class="mt-1 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+            <span class="min-w-0">
+              <span class="block truncate text-sm font-semibold ${assignment.done ? 'text-slate-400 line-through' : 'text-slate-900'}">${escapeHtml(assignment.title)}</span>
+              <span class="mt-1 block text-xs text-slate-500">${escapeHtml(assignment.courseCode)} · Due ${escapeHtml(assignment.due)} · Weight ${escapeHtml(assignment.weight)}</span>
+            </span>
+          </label>
+          <button onclick="state.selectedCourseId='${escapeHtml(assignment.courseId)}'; openAddAssignmentModal()" class="min-h-9 self-start rounded-lg px-3 text-xs font-semibold text-blue-700 hover:bg-blue-50 sm:self-auto">Add another</button>
+        </article>
+      `).join('');
+      const personalRows = state.personalTasks.map(task => `
+        <article class="flex items-center justify-between gap-3 rounded-2xl border border-rose-100 bg-white p-4 shadow-sm">
+          <label class="flex min-w-0 items-center gap-3">
+            <input type="checkbox" ${task.done ? 'checked' : ''} onchange="togglePersonalTask('${escapeHtml(task.id)}')" class="rounded border-slate-300 text-rose-600 focus:ring-rose-500" />
+            <span class="truncate text-sm font-medium ${task.done ? 'text-slate-400 line-through' : 'text-slate-800'}">${escapeHtml(task.title)}</span>
+          </label>
+          <button onclick="deletePersonalTask('${escapeHtml(task.id)}')" aria-label="Delete task ${escapeHtml(task.title)}" class="min-h-9 min-w-9 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600">
+            <i data-lucide="trash-2" class="mx-auto h-4 w-4"></i>
+          </button>
+        </article>
+      `).join('');
+      list.innerHTML = courseRows + personalRows || '<div class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">No assignments or personal tasks yet. Add a course task or create one from the activity panel.</div>';
+      lucide.createIcons();
     }
 
     function renderDashboard() {
       const totalSlides = state.courses.reduce((sum, c) => sum + c.slides.length, 0);
       const openTasksCount = state.courses.reduce((sum, c) => sum + c.assignments.filter(a => !a.done).length, 0);
-      document.getElementById('dash-courses-count').textContent = state.courses.length;
-      document.getElementById('dash-slides-ratio').textContent = `${totalSlides} deck${totalSlides === 1 ? '' : 's'}`;
+      const allOpenTasksCount = openTasksCount + state.personalTasks.filter(task => !task.done).length;
+      const today = new Date();
+      const averageScore = state.pastQuizScores.length
+        ? Math.round(state.pastQuizScores.reduce((sum, score) => sum + Number(score.score || 0), 0) / state.pastQuizScores.length)
+        : null;
+      document.getElementById('dash-pending-count').textContent = allOpenTasksCount;
+      document.getElementById('dash-profile-course-count').textContent = state.courses.length;
+      document.getElementById('dash-profile-slide-count').textContent = totalSlides;
+      document.getElementById('dash-profile-exam-count').textContent = state.pastQuizScores.length;
+      document.getElementById('dash-profile-average').textContent = averageScore === null ? '—' : `${averageScore}%`;
+      document.getElementById('dash-current-date').textContent = new Intl.DateTimeFormat(undefined, {
+        weekday: 'long', month: 'long', day: 'numeric'
+      }).format(today);
+      const hour = today.getHours();
+      document.getElementById('dash-greeting-prefix').textContent = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
       document.getElementById('dash-summary-text').textContent = state.courses.length === 0
-        ? 'Add your first college subject and upload lecture slides to generate personalized AI mock exams.'
-        : `You have ${state.courses.length} active subject${state.courses.length === 1 ? '' : 's'}, ${totalSlides} uploaded slide deck${totalSlides === 1 ? '' : 's'}, and ${openTasksCount} pending task${openTasksCount === 1 ? '' : 's'}.`;
+        ? 'Add a course and upload lecture slides to build your personal study workspace.'
+        : `You have ${state.courses.length} course${state.courses.length === 1 ? '' : 's'} and ${totalSlides} slide deck${totalSlides === 1 ? '' : 's'} ready. Here’s what to focus on next.`;
+
+      const featuredCourse = state.courses.find(course => course.id === state.selectedCourseId) || state.courses[0];
+      const featuredCode = document.getElementById('dash-featured-code');
+      const featuredTitle = document.getElementById('dash-featured-title');
+      const featuredSummary = document.getElementById('dash-featured-summary');
+      const featuredProgress = document.getElementById('dash-featured-progress');
+      const featuredProgressBar = document.getElementById('dash-featured-progress-bar');
+      const featuredAction = document.getElementById('dash-featured-action').querySelector('span');
+      if (featuredCourse) {
+        const progressValue = Number(featuredCourse.progress);
+        const progress = Number.isFinite(progressValue) ? Math.max(0, Math.min(100, progressValue)) : 0;
+        featuredCode.textContent = featuredCourse.code;
+        featuredTitle.textContent = featuredCourse.title;
+        featuredSummary.textContent = 'Upload course PDFs, generate cited midterm practice tests, and unlock verified company micro-projects.';
+        document.getElementById('dash-featured-slide-count').textContent = `${featuredCourse.slides.length} lecture slide${featuredCourse.slides.length === 1 ? '' : 's'}`;
+        featuredProgress.textContent = `${Math.round(progress)}%`;
+        featuredProgressBar.style.width = `${progress}%`;
+        featuredAction.textContent = 'Start AI Mock Exam';
+      } else {
+        featuredCode.textContent = 'YOUR NEXT COURSE';
+        featuredTitle.textContent = 'Choose a course to get started';
+        featuredSummary.textContent = 'Upload course PDFs, generate cited midterm practice tests, and unlock verified company micro-projects.';
+        document.getElementById('dash-featured-slide-count').textContent = 'No lecture slides yet';
+        featuredProgress.textContent = '0%';
+        featuredProgressBar.style.width = '0%';
+        featuredAction.textContent = 'Add a course';
+      }
+
+      renderDashboardActivity(today);
+      renderPersonalTasks();
+      renderDashboardScoreChart();
 
       // Course cards
       const grid = document.getElementById('dashboard-courses-grid');
-      grid.innerHTML = state.courses.map(c => `
-        <div onclick="openCourseDetail('${escapeHtml(c.id)}')" class="cursor-pointer bg-white rounded-2xl border border-slate-200/90 hover:border-indigo-300 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between group">
-          <div>
-            <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-3.5 group-hover:bg-indigo-600 group-hover:text-white transition">
-              <i data-lucide="${escapeHtml(c.icon || 'book-open')}" class="w-4 h-4"></i>
+      const courseThemes = [
+        { start: '#2563eb', end: '#4338ca', accent: '#2563eb' },
+        { start: '#dc2626', end: '#be123c', accent: '#dc2626' },
+        { start: '#1e293b', end: '#1d4ed8', accent: '#1d4ed8' },
+        { start: '#0891b2', end: '#2563eb', accent: '#0891b2' }
+      ];
+      grid.innerHTML = state.courses.map((course, index) => {
+        const theme = courseThemes[index % courseThemes.length];
+        const progressValue = Number(course.progress);
+        const progress = Number.isFinite(progressValue) ? Math.max(0, Math.min(100, progressValue)) : 0;
+        const latestSlide = course.slides[course.slides.length - 1];
+        return `
+          <article class="course-dashboard-card group min-w-0 rounded-3xl border border-slate-100 bg-white p-3.5">
+            <div class="relative h-24 w-full overflow-hidden rounded-2xl p-3 text-white" style="background:linear-gradient(135deg, ${theme.start}, ${theme.end})">
+              <div class="absolute -right-5 -top-8 h-28 w-28 rounded-full border-[14px] border-white/15"></div>
+              <div class="absolute -bottom-12 right-20 h-24 w-24 rounded-full bg-white/10"></div>
+              <div class="relative flex items-center justify-between gap-2">
+                <span class="rounded-lg bg-slate-900/80 px-2 py-0.5 text-[10px] font-bold tracking-wide">${escapeHtml(course.code)}</span>
+                <span class="rounded-lg bg-white/20 px-2 py-0.5 text-[10px] font-semibold">${course.slides.length} PDF${course.slides.length === 1 ? '' : 's'}</span>
+              </div>
+              <p class="relative mt-3 truncate text-[11px] font-medium text-white/90">${latestSlide ? escapeHtml(latestSlide.title) : 'No lecture slides uploaded yet'}</p>
             </div>
-            <h3 class="font-bold text-slate-900 text-base leading-snug">${escapeHtml(c.code)}: ${escapeHtml(c.title)}</h3>
-
-            <div class="mt-3">
-              <div class="flex items-center justify-between text-xs mb-1">
-                <span class="text-slate-500 font-medium">Progress</span>
-                <span class="font-bold text-slate-800">${c.progress}%</span>
+            <div class="mt-3 px-0.5">
+              <h3 class="truncate text-xs font-extrabold text-slate-900 sm:text-sm">${escapeHtml(course.title)}</h3>
+              <p class="mt-0.5 text-[10px] font-medium text-slate-400">${course.assignments.length} assignment${course.assignments.length === 1 ? '' : 's'} · Personal workspace</p>
+              <div class="mt-2.5 flex items-center justify-between text-[10px] font-semibold text-slate-500">
+                <span class="flex items-center gap-1"><i data-lucide="file-text" class="h-3 w-3 text-blue-600"></i>${course.slides.length} Slides</span>
+                <span class="flex items-center gap-1"><i data-lucide="sparkles" class="h-3 w-3 text-red-500"></i>${course.slides.length ? 'AI Ready' : 'Upload to start'}</span>
               </div>
-              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                <div class="h-full bg-indigo-600 rounded-full" style="width: ${c.progress}%"></div>
+              <div class="mt-2.5">
+                <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div class="h-full rounded-full" style="width:${progress}%; background:${theme.accent}"></div>
+                </div>
+                <div class="mt-1.5 flex items-center justify-between text-[10px] font-bold text-slate-400">
+                  <span>Progress: <strong class="text-slate-700">${Math.round(progress)}%</strong></span>
+                  <span>${course.assignments.filter(assignment => assignment.done).length}/${course.assignments.length} tasks</span>
+                </div>
               </div>
             </div>
-          </div>
-
-          <div class="mt-4 pt-3 border-t border-slate-100 space-y-2 text-xs text-slate-600">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <i data-lucide="file-text" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
-                <span>${c.slides.length} lecture slide${c.slides.length === 1 ? '' : 's'}</span>
-              </div>
-              <button type="button" onclick="event.stopPropagation(); openUploadSlideModal('${escapeHtml(c.id)}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-[11px] inline-flex items-center gap-1 transition">
-                <i data-lucide="upload" class="w-3 h-3"></i> Upload
+            <div class="mt-3 grid grid-cols-2 gap-1.5 border-t border-slate-100 pt-2.5">
+              <button onclick="openUploadSlideModal('${escapeHtml(course.id)}')" class="flex min-h-9 items-center justify-center gap-1 rounded-xl border border-slate-200 text-[10px] font-bold text-slate-700 transition hover:border-blue-600 hover:text-blue-600">
+                <i data-lucide="upload" class="h-3 w-3"></i>Upload PDF
+              </button>
+              <button onclick="startCourseExam('${escapeHtml(course.id)}')" class="flex min-h-9 items-center justify-center gap-1 rounded-xl bg-slate-900 text-[10px] font-bold text-white transition hover:bg-red-600">
+                <i data-lucide="sparkles" class="h-3 w-3"></i>AI Exam
               </button>
             </div>
-            <div class="flex items-center gap-2 text-indigo-700 font-medium">
-              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-500 shrink-0"></i>
-              <span class="truncate">${escapeHtml(c.matchedProjectLabel)}</span>
-            </div>
-          </div>
-        </div>
-      `).join('') || `
-        <div class="md:col-span-3 bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center space-y-3">
-          <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto">
+          </article>`;
+      }).join('') || `
+        <div class="rounded-3xl border border-dashed border-slate-300 bg-white p-8 text-center">
+          <div class="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
             <i data-lucide="book-plus" class="w-5 h-5"></i>
           </div>
-          <div>
-            <h3 class="font-bold text-slate-900 text-sm">No subjects added yet</h3>
-            <p class="text-xs text-slate-500 mt-1">Add your own college courses, upload lecture slides, and generate AI mock exams tailored to your classes.</p>
+          <div class="mt-3">
+            <h3 class="text-sm font-bold text-slate-900">No courses yet</h3>
+            <p class="mt-1 text-xs text-slate-500">Add your courses and upload lecture slides to start building your workspace.</p>
           </div>
-          <button onclick="openAddCourseModal()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition inline-flex items-center gap-1.5">
+          <button onclick="openAddCourseModal()" class="mt-4 inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700">
             <i data-lucide="plus" class="w-4 h-4"></i>
-            <span>Add Your First Subject</span>
+            <span>Add Your First Course</span>
           </button>
         </div>
       `;
@@ -2206,25 +2992,26 @@
         `${escapeHtml(s.course)} ${escapeHtml(s.title)}: <span class="${s.score >= 80 ? 'text-emerald-600' : 'text-indigo-600'} font-semibold">${s.score}%</span>`
       ).join(' • ') || `<span class="text-slate-400">No mock exams completed yet.</span>`;
 
-      // Matched Company Projects Mini Cards
+      // Featured company projects
       const matchedContainer = document.getElementById('dash-matched-projects');
       matchedContainer.innerHTML = state.projects.slice(0, 2).map(p => `
-        <div onclick="openProjectModal('${escapeHtml(p.id)}')" class="cursor-pointer p-3 rounded-xl border border-slate-200/90 hover:border-indigo-300 bg-slate-50/40 hover:bg-white transition flex flex-col justify-between">
-          <div>
-            <div class="w-7 h-7 rounded-lg ${escapeHtml(p.logoBg)} text-white font-bold text-xs flex items-center justify-center mb-2">
-              ${escapeHtml(p.logoText)}
+        <article class="relative flex min-w-0 items-center justify-between gap-3 overflow-hidden rounded-3xl border border-slate-100 bg-white p-3.5 shadow-sm">
+          <div class="flex min-w-0 items-center gap-3">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${escapeHtml(p.logoBg)} text-xs font-extrabold text-white">${escapeHtml(p.logoText)}</div>
+            <div class="min-w-0">
+              <p class="truncate text-[10px] font-bold text-slate-400">${escapeHtml(p.company)}</p>
+              <h3 class="mt-0.5 line-clamp-2 text-xs font-extrabold leading-snug text-slate-900">${escapeHtml(p.title)}</h3>
+              <p class="mt-1 truncate text-[10px] font-medium text-slate-400">${escapeHtml(p.matchedCourse || 'Open to all courses')}</p>
+              <span class="mt-1 inline-flex rounded-md ${p.rewardType === 'Stipend' ? 'bg-emerald-50 text-emerald-700' : 'bg-blue-50 text-blue-700'} px-2 py-0.5 text-[9px] font-bold">
+                ${escapeHtml(p.reward || (p.rewardType === 'Stipend' ? 'Paid stipend' : 'Fast-track opportunity'))}
+              </span>
             </div>
-            <div class="font-bold text-slate-900 text-xs">${escapeHtml(p.company)}</div>
-            <div class="text-[11px] text-slate-600 line-clamp-2 mt-0.5 leading-snug">${escapeHtml(p.title)}</div>
           </div>
-          <div class="mt-2.5">
-            <span class="text-[10px] text-slate-400 block mb-1">${escapeHtml(p.matchedCourse)}</span>
-            <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold ${p.rewardType === 'Stipend' ? 'bg-emerald-50 text-emerald-700' : 'bg-indigo-50 text-indigo-700'}">
-              ${p.rewardType === 'Stipend' ? 'Paid Stipend' : 'Fast-Track'}
-            </span>
-          </div>
-        </div>
-      `).join('') || `<div class="col-span-2 text-xs text-slate-400">No projects open yet.</div>`;
+          <button onclick="${p.eduOnly && !state.user.is_edu_verified ? 'openVerifyModal()' : `openProjectModal('${escapeHtml(p.id)}')`}" class="min-h-9 shrink-0 rounded-xl ${p.eduOnly && !state.user.is_edu_verified ? 'bg-red-50 text-red-600 hover:bg-red-100' : 'bg-slate-900 text-white hover:bg-blue-700'} px-3 text-[10px] font-bold transition">
+            ${p.eduOnly && !state.user.is_edu_verified ? '<i data-lucide="lock-keyhole" class="mr-1 inline h-3 w-3"></i>Verify email' : 'View'}
+          </button>
+        </article>
+      `).join('') || `<div class="col-span-full rounded-3xl border border-dashed border-slate-300 bg-white p-6 text-center text-xs text-slate-400">No company projects are open right now.</div>`;
 
       // Weekly Deadlines
       const deadlinesList = document.getElementById('dash-deadlines-list');
@@ -2249,6 +3036,61 @@
       document.getElementById('dash-project-match-badge').textContent = `${state.projects.length} Open`;
     }
 
+    async function analyzeMyStudyWorkspace() {
+      const button = document.getElementById('study-analysis-btn');
+      const result = document.getElementById('study-analysis-result');
+      const buttonLabel = button.querySelector('span');
+      button.disabled = true;
+      buttonLabel.textContent = 'Analyzing...';
+      result.classList.remove('hidden');
+      result.innerHTML = '<p class="text-sm text-slate-500">Reviewing your study workspace...</p>';
+
+      try {
+        const response = await fetch('/api/study-analysis', {
+          method: 'POST',
+          headers: getAuthHeaders()
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.detail || 'Could not analyze your study workspace.');
+        }
+
+        const renderList = items => items.length
+          ? items.map(item => `<li>${escapeHtml(item)}</li>`).join('')
+          : '<li>No clear patterns found yet.</li>';
+        result.innerHTML = `
+          <div class="rounded-xl border border-indigo-100 bg-indigo-50/50 p-4 space-y-4">
+            <p class="text-sm leading-relaxed text-slate-700">${escapeHtml(data.summary)}</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <h3 class="text-xs font-bold uppercase tracking-wide text-slate-700 mb-2">Strengths</h3>
+                <ul class="list-disc pl-5 space-y-1 text-xs text-slate-600">${renderList(data.strengths)}</ul>
+              </div>
+              <div>
+                <h3 class="text-xs font-bold uppercase tracking-wide text-slate-700 mb-2">Focus Areas</h3>
+                <ul class="list-disc pl-5 space-y-1 text-xs text-slate-600">${renderList(data.focus_areas)}</ul>
+              </div>
+            </div>
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wide text-slate-700 mb-2">Suggested Study Plan</h3>
+              <ol class="list-decimal pl-5 space-y-2 text-xs text-slate-600">
+                ${data.study_plan.map(item => `
+                  <li><strong class="text-slate-800">${escapeHtml(item.task)}</strong> — ${escapeHtml(item.reason)}</li>
+                `).join('') || '<li>Keep adding course material and exam results for a more specific plan.</li>'}
+              </ol>
+            </div>
+          </div>
+        `;
+        showToast('Your study analysis is ready.', 'emerald');
+      } catch (err) {
+        const message = err instanceof Error ? err.message : 'Could not analyze your study workspace.';
+        result.innerHTML = `<div role="alert" class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">${escapeHtml(message)}</div>`;
+      } finally {
+        button.disabled = false;
+        buttonLabel.textContent = 'Analyze My Study';
+      }
+    }
+
     async function launchExamFromDashboard() {
       const selectedId = document.getElementById('dash-exam-course-select').value;
       if (!selectedId) {
@@ -2259,6 +3101,28 @@
       state.examState.currentIndex = 0;
       navigateTo('exams');
       await generateExamFromApi(selectedId, 5, 'Midterm Level');
+    }
+
+    async function startCourseExam(courseId) {
+      const course = state.courses.find(item => item.id === courseId);
+      if (!course) {
+        showToast('Choose a course before generating an exam.', 'amber');
+        return;
+      }
+      state.selectedCourseId = course.id;
+      state.examState.courseId = course.id;
+      navigateTo('exams');
+      await generateExamFromApi(course.id, 5, 'Midterm Level');
+    }
+
+    async function startFeaturedCourseExam() {
+      const course = state.courses.find(item => item.id === state.selectedCourseId) || state.courses[0];
+      if (!course) {
+        openAddCourseModal();
+        showToast('Add a course before generating a mock exam.', 'amber');
+        return;
+      }
+      await startCourseExam(course.id);
     }
 
     function updateSemester(val) {
@@ -2277,7 +3141,7 @@
     function renderCoursesView() {
       const pills = document.getElementById('courses-tab-pills');
       pills.innerHTML = state.courses.map(c => `
-        <button onclick="state.selectedCourseId='${escapeHtml(c.id)}'; renderCoursesView(); renderSidebarCourses();"
+        <button onclick="state.selectedCourseId='${escapeHtml(c.id)}'; renderCoursesView();"
           class="px-4 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap ${state.selectedCourseId === c.id ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}">
           ${escapeHtml(c.code)}: ${escapeHtml(c.title)}
         </button>
@@ -2428,7 +3292,7 @@
 
     function openAddCourseModal() {
       document.getElementById('new-course-file-label').classList.add('hidden');
-      document.getElementById('modal-add-course').classList.remove('hidden');
+      openModal('modal-add-course');
     }
 
     function handleCourseModalFilePick(input) {
@@ -2529,7 +3393,7 @@
         `<option value="${escapeHtml(c.id)}" ${c.id === chosenId ? 'selected' : ''}>${escapeHtml(c.code)}: ${escapeHtml(c.title)}</option>`
       ).join('');
       document.getElementById('upload-slide-file-label').classList.add('hidden');
-      document.getElementById('modal-upload-slide').classList.remove('hidden');
+      openModal('modal-upload-slide');
     }
 
     function openSlideViewer(courseId, slideId) {
@@ -2545,7 +3409,7 @@
         navigateTo('exams');
         await generateExamFromApi(course.id, 5, 'Midterm Level');
       };
-      document.getElementById('modal-view-slide').classList.remove('hidden');
+      openModal('modal-view-slide');
       lucide.createIcons();
     }
 
@@ -2600,7 +3464,15 @@
     }
 
     function openAddAssignmentModal() {
-      document.getElementById('modal-add-assignment').classList.remove('hidden');
+      if (!state.courses.length) {
+        openAddCourseModal();
+        showToast('Add a course before creating a course assignment.', 'amber');
+        return;
+      }
+      if (!state.courses.some(course => course.id === state.selectedCourseId)) {
+        state.selectedCourseId = state.courses[0].id;
+      }
+      openModal('modal-add-assignment');
     }
 
     async function handleAddAssignment(e) {
@@ -2695,8 +3567,8 @@
         showToast(
           data.source === 'gemini'
             ? `Gemini AI generated ${data.questions.length} grounded questions!`
-            : `Generated ${data.questions.length} slide-grounded practice questions (add GEMINI_API_KEY in .env for live AI).`,
-          data.source === 'gemini' ? 'emerald' : 'indigo'
+            : data.warning || 'Gemini was unavailable; local fallback questions were used.',
+          data.source === 'gemini' ? 'emerald' : 'amber'
         );
       } catch (err) {
         showToast('Could not reach exam generator endpoint.', 'amber');
@@ -2719,6 +3591,8 @@
           </button>`;
         document.getElementById('exam-q-prompt').textContent = 'Add a college subject and upload lecture slides to generate your personalized mock exam.';
         document.getElementById('exam-options-container').innerHTML = '';
+        document.getElementById('exam-instant-feedback').classList.add('hidden');
+        document.getElementById('exam-live-score').textContent = '0 correct';
         document.getElementById('exam-navigator-grid').innerHTML = '';
         document.getElementById('study-guide-summary-title').textContent = 'Key Topics Extracted From Your Slides';
         document.getElementById('study-guide-topics').innerHTML = '<li>Add a subject and upload slides to see concept summaries here.</li>';
@@ -2734,7 +3608,7 @@
 
       document.getElementById('exam-breadcrumb-course').textContent = `${course.code}: ${course.title}`;
       document.getElementById('exam-page-title').textContent = `${course.code} Midterm Prep: Grounded AI Simulation`;
-      const sourceLabel = state.examState.sourceByCourse[course.id] === 'gemini' ? 'Gemini AI' : 'Slide Grounded';
+      const sourceLabel = state.examState.sourceByCourse[course.id] === 'gemini' ? 'Gemini AI' : 'Fallback Practice';
       document.getElementById('exam-grounded-badge').textContent = `${sourceLabel} • Based on ${course.slides.length} uploaded slide deck${course.slides.length === 1 ? '' : 's'}`;
 
       // Study Guide from user's own uploaded slides
@@ -2775,17 +3649,44 @@
       const qKey = `${course.id}_${idx}`;
       const selectedOpt = state.examState.answers[qKey];
       const letters = ['A', 'B', 'C', 'D'];
+      const liveCorrectCount = questions.reduce((count, question, questionIndex) =>
+        count + (state.examState.answers[`${course.id}_${questionIndex}`] === question.correct ? 1 : 0), 0);
+      const answeredCount = questions.filter((_, questionIndex) =>
+        state.examState.answers[`${course.id}_${questionIndex}`] !== undefined
+      ).length;
+      document.getElementById('exam-live-score').textContent = `${liveCorrectCount}/${questions.length} correct · ${answeredCount} answered`;
 
       document.getElementById('exam-options-container').innerHTML = qObj.options.map((opt, i) => {
         const isSelected = selectedOpt === i;
+        const isCorrectOption = i === qObj.correct;
+        const optionStyle = selectedOpt === undefined
+          ? 'border-slate-200 bg-white hover:bg-slate-50'
+          : isCorrectOption
+            ? 'border-emerald-500 bg-emerald-50 ring-1 ring-emerald-400'
+            : isSelected
+              ? 'border-rose-500 bg-rose-50 ring-1 ring-rose-400'
+              : 'border-slate-200 bg-white';
         return `
           <label onclick="selectExamOption(${i})"
-            class="flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition ${isSelected ? 'border-indigo-600 bg-indigo-50/60 ring-1 ring-indigo-600' : 'border-slate-200 bg-white hover:bg-slate-50'}">
-            <input type="radio" name="exam-opt" ${isSelected ? 'checked' : ''} class="text-indigo-600 focus:ring-indigo-500" />
+            class="flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition ${optionStyle}">
+            <input type="radio" name="exam-opt" ${isSelected ? 'checked' : ''} class="text-blue-600 focus:ring-blue-500" />
             <span class="text-xs font-medium text-slate-800"><strong>${letters[i]})</strong> ${escapeHtml(opt)}</span>
           </label>
         `;
       }).join('');
+      const feedback = document.getElementById('exam-instant-feedback');
+      if (selectedOpt === undefined) {
+        feedback.classList.add('hidden');
+      } else {
+        const answerIsCorrect = selectedOpt === qObj.correct;
+        feedback.className = `mt-3 rounded-xl border p-3 text-xs ${answerIsCorrect ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-rose-200 bg-rose-50 text-rose-800'}`;
+        feedback.innerHTML = `
+          <p class="font-bold">${answerIsCorrect ? 'Correct answer!' : `Not quite. The correct answer is ${letters[qObj.correct]}.`}</p>
+          <p class="mt-1 leading-relaxed">${escapeHtml(qObj.insight || '')}</p>
+          ${qObj.citation ? `<span class="mt-2 inline-flex rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-[10px] font-semibold text-blue-800"><i data-lucide="book-open" class="mr-1 h-3 w-3"></i>${escapeHtml(qObj.citation)}</span>` : ''}
+        `;
+        lucide.createIcons();
+      }
 
       document.getElementById('exam-scratchpad').value = state.examState.scratchpad[qKey] || '';
       const flagBadge = document.getElementById('exam-flag-indicator');
@@ -2898,14 +3799,16 @@
           state.pastQuizScores.unshift({
             course: course.code,
             title: `Mock #${state.pastQuizScores.length + 1}`,
-            score: pct
+            score: pct,
+            created_at: new Date().toISOString()
           });
         }
       } catch (err) {
         state.pastQuizScores.unshift({
           course: course.code,
           title: `Mock #${state.pastQuizScores.length + 1}`,
-          score: pct
+          score: pct,
+          created_at: new Date().toISOString()
         });
       }
 
@@ -3060,7 +3963,7 @@
       feed.innerHTML = filtered.map(p => {
         const alreadySubmitted = state.submissions.some(s => s.projectId === p.id);
         return `
-          <div class="bg-white rounded-2xl border border-slate-200/90 hover:border-indigo-300 p-5 shadow-sm transition space-y-3">
+          <div class="relative overflow-hidden bg-white rounded-2xl border border-slate-200/90 hover:border-indigo-300 p-5 shadow-sm transition space-y-3">
             <div class="flex items-start justify-between gap-3">
               <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl ${escapeHtml(p.logoBg)} text-white font-bold text-sm flex items-center justify-center shrink-0">
@@ -3074,7 +3977,7 @@
               ${p.eduOnly ? `
                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold ${state.user.is_edu_verified ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700 border border-amber-200'}">
                   <i data-lucide="${state.user.is_edu_verified ? 'unlock' : 'lock'}" class="w-3 h-3"></i>
-                  ${state.user.is_edu_verified ? 'Verified Unlocked' : '.edu Verified Only'}
+                  ${state.user.is_edu_verified ? 'Verified Email Unlocked' : 'Email Verification Required'}
                 </span>
               ` : `
                 <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600">Open to All</span>
@@ -3108,6 +4011,13 @@
                 ${alreadySubmitted ? '✓ Submitted (View)' : 'View Project Details & Start'}
               </button>
             </div>
+            ${p.eduOnly && !state.user.is_edu_verified ? `
+              <div class="absolute inset-0 flex items-end justify-center bg-white/70 p-5 backdrop-blur-[1px]">
+                <button onclick="openVerifyModal()" class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-xs font-bold text-white shadow-lg hover:bg-rose-700">
+                  <i data-lucide="lock-keyhole" class="h-4 w-4"></i> Verify email to unlock
+                </button>
+              </div>
+            ` : ''}
           </div>
         `;
       }).join('') || `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">No projects match your current filters.</div>`;
@@ -3148,7 +4058,7 @@
         verifiedTag.classList.add('hidden');
       }
 
-      document.getElementById('modal-project-detail').classList.remove('hidden');
+      openModal('modal-project-detail');
       lucide.createIcons();
     }
 
@@ -3159,7 +4069,7 @@
       if (p.eduOnly && !state.user.is_edu_verified) {
         closeModal('modal-project-detail');
         openVerifyModal();
-        showToast('Please verify your school email to submit to this paid-only project.', 'amber');
+        showToast('Please verify a non-Gmail email to submit to this verified-email project.', 'amber');
         return;
       }
 
@@ -3206,7 +4116,7 @@
       `).join('') || `<div class="text-slate-400">Add your subjects to track verified subject mastery.</div>`;
 
       document.getElementById('portfolio-projects-list').innerHTML = state.submissions.map(s => `
-        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
             <div class="text-xs font-bold text-indigo-600">${escapeHtml(s.company)}</div>
             <div class="font-bold text-slate-900 text-sm">${escapeHtml(s.projectTitle)}</div>
@@ -3250,7 +4160,7 @@
               <div class="flex items-center gap-2">
                 <span class="font-bold text-slate-900 text-sm">${escapeHtml(s.studentName)}</span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${s.studentEduVerified ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-200 text-slate-700'}">
-                  ${s.studentEduVerified ? '✓ Verified Student' : 'Personal Account'}
+                  ${s.studentEduVerified ? '✓ Email Verified' : 'Email Not Verified'}
                 </span>
               </div>
               <div class="text-xs text-indigo-600 font-semibold mt-0.5">${escapeHtml(s.company)} — ${escapeHtml(s.projectTitle)}</div>
@@ -3311,7 +4221,7 @@
     }
 
     function openPostProjectModal() {
-      document.getElementById('modal-post-project').classList.remove('hidden');
+      openModal('modal-post-project');
     }
 
     async function handlePostNewProject(e) {
@@ -3352,8 +4262,31 @@
     // =========================================================
     // UTILITIES (Modals & Toast Notifications)
     // =========================================================
+    let lastModalTrigger = null;
+
+    function openModal(id) {
+      const modal = document.getElementById(id);
+      if (!modal) return;
+      lastModalTrigger = document.activeElement;
+      modal.classList.remove('hidden');
+      document.body.classList.add('modal-open');
+      requestAnimationFrame(() => {
+        const target = modal.querySelector('[data-autofocus]') || modal.querySelector('input:not([type="hidden"]), textarea, select, button');
+        target?.focus();
+      });
+    }
+
     function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
+      const modal = document.getElementById(id);
+      if (!modal) return;
+      modal.classList.add('hidden');
+      if (!document.querySelector('[id^="modal-"].fixed:not(.hidden)')) {
+        document.body.classList.remove('modal-open');
+      }
+      if (lastModalTrigger && document.contains(lastModalTrigger)) {
+        lastModalTrigger.focus();
+      }
+      lastModalTrigger = null;
     }
 
     function showToast(message, tone = 'indigo') {
@@ -3365,7 +4298,7 @@
         amber: 'bg-amber-600 text-white border-amber-500'
       };
       toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs font-medium flex items-center gap-2.5 transition-all duration-300 ${colors[tone] || colors.indigo}`;
-      toast.innerHTML = `<span>${message}</span>`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
       container.appendChild(toast);
 
       setTimeout(() => {
@@ -3374,6 +4307,44 @@
         setTimeout(() => toast.remove(), 300);
       }, 3400);
     }
+
+    document.addEventListener('click', event => {
+      const modal = event.target.closest('[id^="modal-"].fixed');
+      if (modal && event.target === modal) {
+        closeModal(modal.id);
+      }
+      if (!event.target.closest('#notif-dropdown') && !event.target.closest('[aria-label="Open notifications"]')) {
+        document.getElementById('notif-dropdown')?.classList.add('hidden');
+      }
+      if (!event.target.closest('#profile-dropdown') && !event.target.closest('[aria-label="Open profile menu"]')) {
+        document.getElementById('profile-dropdown')?.classList.add('hidden');
+      }
+      if (!event.target.closest('#mobile-search-panel') && !event.target.closest('#mobile-search-toggle')) {
+        document.getElementById('mobile-search-panel')?.classList.add('hidden');
+        document.getElementById('mobile-search-toggle')?.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    document.addEventListener('keydown', event => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        const mobile = window.matchMedia('(max-width: 767px)').matches;
+        const searchInput = document.getElementById(mobile ? 'mobile-global-search' : 'global-search');
+        if (mobile && document.getElementById('mobile-search-panel').classList.contains('hidden')) {
+          toggleMobileSearch();
+        } else {
+          searchInput.focus();
+        }
+      }
+      if (event.key === 'Escape') {
+        const openModalElement = document.querySelector('[id^="modal-"].fixed:not(.hidden)');
+        if (openModalElement) closeModal(openModalElement.id);
+        document.getElementById('notif-dropdown').classList.add('hidden');
+        document.getElementById('profile-dropdown').classList.add('hidden');
+        document.getElementById('mobile-search-panel').classList.add('hidden');
+        document.getElementById('mobile-search-toggle').setAttribute('aria-expanded', 'false');
+      }
+    });
   </script>
 </body>
 </html>

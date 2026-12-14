@@ -164,6 +164,9 @@ def init_db() -> None:
                 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE,
                 FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
             );
+
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_submissions_project_user
+                ON submissions (project_id, user_id);
             """
         )
         seed_marketplace_projects(conn)
@@ -553,7 +556,10 @@ def fetch_submissions(
         JOIN users u ON u.id = s.user_id
     """
     params: tuple = ()
-    if not for_recruiter and user_id is not None:
+    if for_recruiter and user_id is not None:
+        query += " WHERE p.created_by_user_id = ?"
+        params = (user_id,)
+    elif not for_recruiter and user_id is not None:
         query += " WHERE s.user_id = ?"
         params = (user_id,)
     query += " ORDER BY s.id DESC"

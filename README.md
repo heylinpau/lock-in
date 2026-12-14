@@ -14,13 +14,37 @@ Lock In helps college students organize their own courses, upload lecture slides
    ```bash
    cp .env.example .env
    ```
-   - `GEMINI_API_KEY`: enables live Gemini `gemini-2.5-flash` mock exam generation. Without it, Lock In generates slide-grounded fallback practice questions.
+   - `GOOGLE_CLOUD_API_KEY`: preferred; enables Gemini `gemini-3-flash-preview` through Vertex AI Express Mode. A configured cloud key takes precedence over the alternate key below.
+   - `GEMINI_API_KEY`: optional Gemini Developer API alternative. Create one at [Google AI Studio](https://aistudio.google.com/app/apikey). Without either key, exams use local fallback questions and study analysis is unavailable.
    - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`: enables real 6-digit verification & password reset emails. Without them, Lock In shows a local dev-mode code preview box in the UI.
 3. Run the app:
    ```bash
    uvicorn api.index:app --reload --port 8000
    ```
    Open `http://localhost:8000` in your browser.
+
+## Preview on Android with Expo Go
+
+The mobile app in `mobile/` is an Expo Go WebView preview of the existing web dashboard.
+Connect your tablet and computer to the same Wi-Fi network, then run these commands in
+separate terminals from the project root:
+
+1. Start the backend on your local network:
+   ```bash
+   uvicorn api.index:app --host 0.0.0.0 --port 8001
+   ```
+2. Start Expo:
+   ```bash
+   cd mobile
+   npm install
+   npx expo start --lan
+   ```
+3. Open Expo Go on the Redmi Pad Pro and scan the QR code shown in the Expo terminal.
+   In the preview screen, use your computer's LAN address, for example
+   `http://192.168.1.20:8001`. On macOS, get the address with `ipconfig getifaddr en0`.
+
+Keep both devices on the same trusted Wi-Fi network. The backend is exposed to that
+network while it is running; stop it with Ctrl+C when finished.
 
 ## Deployment Notes
 
